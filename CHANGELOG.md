@@ -20,8 +20,10 @@ All notable changes to this project will be documented in this file.
   `tools/check_release_artifact.py` and CI. Every commit is checked against the
   release its README documents and may record changes under Unreleased. A
   release target (`--target`, a `vX.Y.Z` tag or a manual CI run) still requires
-  its allocation and an empty Unreleased, and an existing tag must point at the
-  qualified commit.
+  its allocation and an Unreleased section with no content, and an existing tag
+  must point at the qualified commit; a tag that cannot be verified fails the
+  check. The release checklist is now target-generic, with published releases
+  kept as history.
 
 ## [2.1.0] - 2026-11-24
 

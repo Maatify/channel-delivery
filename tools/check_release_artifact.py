@@ -6,7 +6,7 @@ Two upstream modes:
   integrity, contents and exact source identity against the release the README documents,
   and allows changes recorded under CHANGELOG Unreleased.
 - Release qualification (--target X.Y.Z): one exact SHA proposed or tagged as that release.
-  Additionally requires the target allocation, no entries under Unreleased and, when the
+  Additionally requires the target allocation, an empty Unreleased section and, when the
   source is given, that an existing vX.Y.Z tag points at the qualified commit.
 """
 import argparse
@@ -34,6 +34,40 @@ REQUIRED = {
     "examples/payloads/welcome.json", "docs/examples/basic-usage.php", "tools/check_release_artifact.py",
 }
 FORBIDDEN = ("tests/", ".github/", "vendor/", "var/", "storage/", "logs/", ".git/")
+
+
+def unreleased_content(changelog):
+    """Text between the Unreleased heading and the next version heading (or the end)."""
+    match = re.search(r"^## \[Unreleased\][ \t]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
+    if not match:
+        raise ValueError("Expected exactly one Unreleased section")
+    return match.group(1)
+
+
+def published_tag_commit(source, target):
+    """Commit of an existing vX.Y.Z tag, None if the tag does not exist; fails closed otherwise.
+
+    Only the local repository is read: synchronise tags (git fetch --tags) before a local
+    release qualification, and fetch tags in CI checkouts.
+    """
+    ref = f"refs/tags/v{target}"
+    exists = subprocess.run(["git", "-C", str(source), "show-ref", "--verify", "--quiet", ref], capture_output=True, text=True)
+    if exists.returncode == 1:
+        return None
+    if exists.returncode != 0:
+        raise ValueError(f"Cannot verify release tag v{target}: git exited with {exists.returncode}")
+    resolved = subprocess.run(["git", "-C", str(source), "rev-parse", "--verify", f"{ref}^{{commit}}"], capture_output=True, text=True)
+    tagged = resolved.stdout.strip()
+    if resolved.returncode != 0 or not re.fullmatch(r"[a-f0-9]{40}", tagged):
+        raise ValueError(f"Cannot verify release tag v{target}: it does not resolve to a commit")
+    return tagged
+
+
+def verify_release_tag(source, target, commit):
+    # A published version is immutable: never qualify another commit under its number.
+    tagged = published_tag_commit(source, target)
+    if tagged is not None and tagged != commit:
+        raise ValueError(f"v{target} is already published from {tagged}; qualify new changes in source mode or under a new version")
 
 
 def check(archive, target, source=None, commit=None, package="maatify/channel-delivery"):
@@ -109,10 +143,11 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
             raise ValueError("Exact-target changelog allocation missing")
         if allocation.group(1):
             datetime.date.fromisoformat(allocation.group(1))
-    unreleased = re.search(r"^## \[Unreleased\]\s*(.*?)^## ", changelog, re.M | re.S)
     if len(re.findall(r"^## \[Unreleased\]$", changelog, re.M)) != 1:
         raise ValueError("Expected exactly one Unreleased section")
-    if release and (not unreleased or re.search(r"^[-*] ", unreleased.group(1), re.M)):
+    # Release qualification needs Unreleased to be empty: any non-blank content (lists of any
+    # kind, headings, prose) is a change that has not been allocated to the target.
+    if release and unreleased_content(changelog).strip():
         raise ValueError("Allocated changes remain under Unreleased")
     if "mailto:mohamed@maatify.dev" not in files["SECURITY.md"].decode():
         raise ValueError("Private security-reporting route missing")
@@ -138,11 +173,7 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
             if files != expected_files:
                 raise ValueError("Archive inventory/content differs from exact Git export")
             if release:
-                # A published version is immutable: never qualify another commit under its number.
-                tagged = subprocess.run(["git", "-C", str(source), "rev-parse", "--verify", "--quiet", f"refs/tags/v{target}^{{commit}}"],
-                                        capture_output=True, text=True).stdout.strip()
-                if tagged and tagged != commit:
-                    raise ValueError(f"v{target} is already published from {tagged}; qualify new changes in source mode or under a new version")
+                verify_release_tag(source, target, commit)
         for name, data in files.items():
             path = (source / name).resolve()
             if not path.is_relative_to(source) or not path.is_file() or path.read_bytes() != data:
@@ -164,8 +195,14 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
     documented = re.search(r"Artifact target: `(\d+\.\d+\.\d+)`", original[readme].decode())
     identity_target = target or (documented.group(1) if documented else None)
     cases = ["missing-readme", "secret-env", "git-pointer", "stale-identity"]
+    unreleased_variants = {
+        "unreleased-entry": b"- Fixture-only unallocated change.\n",
+        "unreleased-numbered": b"1. Fixture-only unallocated change.\n",
+        "unreleased-prose": b"Fixture-only unallocated change.\n",
+        "unreleased-heading": b"### Fixed\n",
+    }
     if target:
-        cases.append("unreleased-entry")  # release mode must refuse unallocated changes
+        cases.extend(unreleased_variants)  # release mode must refuse any unallocated content
     with tempfile.TemporaryDirectory(prefix="channel-release-check-") as directory:
         for case in cases:
             changed = dict(original)
@@ -175,9 +212,9 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                 changed[prefix + ".env"] = b"fixture only\n"
             elif case == "git-pointer":
                 changed[prefix + ".git"] = b"gitdir: /fixture-only\n"
-            elif case == "unreleased-entry":
+            elif case in unreleased_variants:
                 changelog = prefix + "CHANGELOG.md"
-                changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n- Fixture-only unallocated change.\n", 1)
+                changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n" + unreleased_variants[case], 1)
             else:
                 identity = f"Artifact target: `{identity_target}`" if identity_target else f"Artifact identity: `{package}`"
                 changed[readme] = changed[readme].replace(identity.encode(), b"Artifact identity: `incorrect-fixture`")
@@ -200,7 +237,36 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                 for name, data in changed.items():
                     z.writestr(name, data)
             check(path, target, package=package)
+    if target:
+        cases.extend(tag_controls(target))
     return len(cases)
+
+
+def tag_controls(target):
+    """Release-tag verification in throwaway repositories: missing tag, matching tag,
+    a tag on another commit, and a source that cannot be verified."""
+    with tempfile.TemporaryDirectory(prefix="channel-release-tags-") as directory:
+        repo = Path(directory) / "repo"
+        git = lambda *args: subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+        repo.mkdir()
+        git("init", "-q")
+        git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "--allow-empty", "-m", "one")
+        first = git("rev-parse", "HEAD")
+        git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "--allow-empty", "-m", "two")
+        second = git("rev-parse", "HEAD")
+        verify_release_tag(repo, target, second)  # positive: tag absent, a release candidate may qualify
+        git("tag", f"v{target}", first)
+        verify_release_tag(repo, target, first)  # positive: the tagged commit qualifies
+        rejected = []
+        for case, source, commit in (("tag-on-other-commit", repo, second), ("tag-unverifiable", Path(directory) / "not-a-repository", second)):
+            Path(source).mkdir(exist_ok=True)
+            try:
+                verify_release_tag(source, target, commit)
+            except ValueError:
+                rejected.append(case)
+                continue
+            raise ValueError("Negative control was not rejected: " + case)
+    return rejected
 
 
 def main():
