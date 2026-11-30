@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Missing required SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`) now fail with
+  `<NAME> is required.` when SMTP is resolved, instead of a PHP warning and an
+  empty value. Empty values remain accepted.
+
+### Development
+
+- Upgrade PHPStan to 2.x and fix every error it reports at `--level=max` without
+  ignores or a baseline. Configuration reads `$_ENV` through a typed
+  `Config\Environment` helper, and container module files must return arrays.
+- Separate source qualification from release qualification in
+  `tools/check_release_artifact.py` and CI. Every commit is checked against the
+  release its README documents and may record changes under Unreleased. A
+  release target (`--target`, a `vX.Y.Z` tag or a manual CI run) still requires
+  its allocation and an Unreleased section with no content, and an existing tag
+  must point at the qualified commit; a tag that cannot be verified, including a
+  malformed tag reference, fails the check (Git 2.43+ required). The release checklist is now target-generic, with published releases
+  kept as history.
+
 ## [2.1.0] - 2026-11-24
 
 Published as [v2.1.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0).

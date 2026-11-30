@@ -22,7 +22,7 @@ abstract class AtomicHttpMysqlTestCase extends TestCase
 {
     protected PDO $pdo;
     protected RecordingEmailTransport $transport;
-    /** @var array<string, mixed>|null */
+    /** @var array<mixed>|null */
     private ?array $beforeEnvironment = null;
 
     protected function setUp(): void

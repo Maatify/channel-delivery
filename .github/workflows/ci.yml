@@ -21,8 +21,16 @@ name: channel-delivery CI
 on:
   push:
     branches: [ main, dev ]
+    # A version tag runs strict release qualification for that exact commit.
+    tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ main, dev ]
+  workflow_dispatch:
+    inputs:
+      release_target:
+        description: 'Release candidate to qualify on this commit (X.Y.Z); leave empty for source qualification only'
+        required: false
+        default: ''
 
 jobs:
   quality:
@@ -81,6 +89,9 @@ jobs:
       # -------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Release qualification compares against existing version tags.
+          fetch-tags: true
 
       # -------------------------------------------------
       # 2) Setup PHP Runtime
@@ -257,10 +268,29 @@ jobs:
             bash -n "$example"
           done
 
-      - name: Verify exact-source release artifact
+      # Source qualification: every commit. Archive integrity, contents and exact source
+      # identity against the release the README documents; CHANGELOG Unreleased may hold
+      # the changes this commit adds.
+      - name: Verify exact-source artifact (source qualification)
         if: matrix.php == '8.4' && matrix.database == 'mysql:9.2'
         run: |
+          source_sha="$(git rev-parse HEAD)"
+          git archive --format=zip --output="$RUNNER_TEMP/channel-delivery-source.zip" "$source_sha"
+          python3 tools/check_release_artifact.py \
+            --archive "$RUNNER_TEMP/channel-delivery-source.zip" --source . --commit "$source_sha" --self-test
+
+      # Release qualification: only for a version tag or an explicit release candidate.
+      # Requires the target allocation, an empty Unreleased section, and refuses to
+      # qualify a commit other than the one an existing vX.Y.Z tag points at.
+      - name: Verify exact-source artifact (release qualification)
+        if: >-
+          matrix.php == '8.4' && matrix.database == 'mysql:9.2' &&
+          (startsWith(github.ref, 'refs/tags/v') || inputs.release_target != '')
+        env:
+          RELEASE_TARGET: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_target }}
+        run: |
+          target="${RELEASE_TARGET#v}"
           release_sha="$(git rev-parse HEAD)"
-          git archive --format=zip --output="$RUNNER_TEMP/channel-delivery-2.1.0.zip" "$release_sha"
-          python3 tools/check_release_artifact.py --target 2.1.0 \
-            --archive "$RUNNER_TEMP/channel-delivery-2.1.0.zip" --source . --commit "$release_sha" --self-test
+          git archive --format=zip --output="$RUNNER_TEMP/channel-delivery-$target.zip" "$release_sha"
+          python3 tools/check_release_artifact.py --target "$target" \
+            --archive "$RUNNER_TEMP/channel-delivery-$target.zip" --source . --commit "$release_sha" --self-test
