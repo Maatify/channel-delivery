@@ -85,7 +85,8 @@ final readonly class ApiKeyMiddleware implements MiddlewareInterface
     private function resolveClientIp(ServerRequestInterface $request): string
     {
         $serverParams = $request->getServerParams();
-        $remoteAddr   = (string) ($serverParams['REMOTE_ADDR'] ?? '');
+        $remote       = $serverParams['REMOTE_ADDR'] ?? '';
+        $remoteAddr   = is_string($remote) ? $remote : '';
 
         // Trust X-Forwarded-For ONLY if the request arrives from a known proxy.
         // Without this guard, any client can spoof their IP by sending

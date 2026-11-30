@@ -22,6 +22,7 @@ use Maatify\EmailDelivery\Renderer\TwigEmailRenderer;
 use Maatify\EmailDelivery\Transport\EmailTransportInterface;
 use Maatify\EmailDelivery\Transport\SmtpEmailTransport;
 use Maatify\EmailDelivery\Worker\EmailQueueWorker;
+use Maatify\ChannelDelivery\Config\Environment;
 use Maatify\ChannelDelivery\Worker\EmailQueueWorkerFactory;
 use Maatify\ChannelDelivery\Worker\EmailWorkerRunner;
 use Psr\Log\LoggerInterface;
@@ -33,6 +34,8 @@ use function DI\get;
 return [
 
     // ── SMTP Config ───────────────────────────────────────────
+    // MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS and MAIL_FROM_NAME
+    // are required (docs/reference/configuration.md); a missing one fails when SMTP is resolved.
     EmailTransportConfigDTO::class   => factory(function (): EmailTransportConfigDTO {
         $encryption = $_ENV['MAIL_ENCRYPTION'] ?? null;
         if (!in_array($encryption, ['tls', 'ssl', '', null], true)) {
@@ -40,15 +43,15 @@ return [
         }
 
         return new EmailTransportConfigDTO(
-            host          : (string)$_ENV['MAIL_HOST'],
-            port          : (int)$_ENV['MAIL_PORT'],
-            username      : (string)$_ENV['MAIL_USERNAME'],
-            password      : (string)$_ENV['MAIL_PASSWORD'],
-            fromAddress   : (string)$_ENV['MAIL_FROM_ADDRESS'],
-            fromName      : (string)$_ENV['MAIL_FROM_NAME'],
+            host          : Environment::required($_ENV, 'MAIL_HOST'),
+            port          : (int) Environment::required($_ENV, 'MAIL_PORT'),
+            username      : Environment::required($_ENV, 'MAIL_USERNAME'),
+            password      : Environment::required($_ENV, 'MAIL_PASSWORD'),
+            fromAddress   : Environment::required($_ENV, 'MAIL_FROM_ADDRESS'),
+            fromName      : Environment::required($_ENV, 'MAIL_FROM_NAME'),
             encryption    : $encryption,
-            timeoutSeconds: (int)($_ENV['MAIL_TIMEOUT'] ?? 10),
-            debugLevel    : (int)($_ENV['MAIL_DEBUG_LEVEL'] ?? 0),
+            timeoutSeconds: Environment::int($_ENV, 'MAIL_TIMEOUT', 10),
+            debugLevel    : Environment::int($_ENV, 'MAIL_DEBUG_LEVEL'),
         );
     }),
 
@@ -59,15 +62,15 @@ return [
     // ── Renderer ──────────────────────────────────────────────
     TwigEmailRenderer::class         => factory(function (): TwigEmailRenderer {
         $root = dirname(__DIR__, 2);
-        $appName = (string)($_ENV['APP_NAME'] ?? 'App');
+        $appName = Environment::string($_ENV, 'APP_NAME', 'App');
 
         return new TwigEmailRenderer(
             templatesPath: $root . '/templates',
             globals    : [
                 'app_name'      => $appName,
-                'support_email' => (string)($_ENV['SUPPORT_EMAIL'] ?? ''),
-                'brand_name_ar' => (string)($_ENV['APP_BRAND_NAME_AR'] ?? $appName),
-                'brand_name_en' => (string)($_ENV['APP_BRAND_NAME_EN'] ?? $appName),
+                'support_email' => Environment::string($_ENV, 'SUPPORT_EMAIL'),
+                'brand_name_ar' => Environment::string($_ENV, 'APP_BRAND_NAME_AR', $appName),
+                'brand_name_en' => Environment::string($_ENV, 'APP_BRAND_NAME_EN', $appName),
             ],
             cachePath: $root . '/var/cache/twig',
         );
@@ -82,8 +85,8 @@ return [
     AtomicEmailConnectionFactory::class => factory(function (): AtomicEmailConnectionFactory {
         return new AtomicEmailConnectionFactory(static function (): PDO {
             $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-                $_ENV['DB_HOST'] ?? '127.0.0.1', $_ENV['DB_PORT'] ?? '3306', $_ENV['DB_DATABASE'] ?? 'channel_delivery');
-            $pdo = new PDO($dsn, $_ENV['DB_USERNAME'], $_ENV['DB_PASSWORD'], [
+                Environment::string($_ENV, 'DB_HOST', '127.0.0.1'), Environment::string($_ENV, 'DB_PORT', '3306'), Environment::string($_ENV, 'DB_DATABASE', 'channel_delivery'));
+            $pdo = new PDO($dsn, Environment::string($_ENV, 'DB_USERNAME'), Environment::string($_ENV, 'DB_PASSWORD'), [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false,
             ]);
             $pdo->exec("SET SESSION time_zone = '+00:00'");
@@ -97,7 +100,7 @@ return [
 
     // Optional no-send path. Explicit retention is validated when recording/maintenance is used.
     SyntheticEmailGateway::class => factory(function (AtomicEmailConnectionFactory $connections, CryptoProvider $crypto, CryptoContextProviderInterface $contexts): SyntheticEmailGateway {
-        return new SyntheticEmailGateway($connections, $crypto, $contexts, (string) ($_ENV['SYNTHETIC_EMAIL_RETENTION_SECONDS'] ?? ''));
+        return new SyntheticEmailGateway($connections, $crypto, $contexts, Environment::string($_ENV, 'SYNTHETIC_EMAIL_RETENTION_SECONDS'));
     }),
     SyntheticEmailRecorderInterface::class => get(SyntheticEmailGateway::class),
     SyntheticEmailMaintenanceInterface::class => get(SyntheticEmailGateway::class),

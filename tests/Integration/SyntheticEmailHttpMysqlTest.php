@@ -214,13 +214,15 @@ final class SyntheticEmailHttpMysqlTest extends AtomicHttpMysqlTestCase
     public function testMaintenanceCliDeletesOnlyOneExpiredRowAndRejectsInvalidArguments(): void
     {
         [$app] = $this->application();
-        self::assertSame(202, $this->synthetic($app)->getStatusCode());
-        self::assertSame(202, $this->synthetic($app)->getStatusCode());
+        $first = $this->synthetic($app);
+        $second = $this->synthetic($app);
+        self::assertSame(202, $first->getStatusCode());
+        self::assertSame(202, $second->getStatusCode());
         $this->pdo->exec('UPDATE cd_email_synthetic_requests SET expires_at=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND');
         self::assertSame(202, $this->request($app)->getStatusCode());
         $environment = getenv();
         foreach ($_ENV as $name => $value) {
-            if (is_string($value)) {
+            if (is_string($name) && is_string($value)) {
                 $environment[$name] = $value;
             }
         }

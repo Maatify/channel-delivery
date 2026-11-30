@@ -22,7 +22,7 @@ final class ConsumerExamplesHttpMysqlTest extends AtomicHttpMysqlTestCase
         self::assertNotFalse($log);
         $env = getenv();
         foreach ($_ENV as $name => $value) {
-            if (is_string($value)) {
+            if (is_string($name) && is_string($value)) {
                 $env[$name] = $value;
             }
         }

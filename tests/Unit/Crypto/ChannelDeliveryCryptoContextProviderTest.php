@@ -21,6 +21,7 @@ final class ChannelDeliveryCryptoContextProviderTest extends TestCase
     public function testContextIsVersioned(string $method): void
     {
         $context = $this->provider->$method();
+        $this->assertIsString($context);
 
         $this->assertStringContainsString(
             ':v',
@@ -38,7 +39,12 @@ final class ChannelDeliveryCryptoContextProviderTest extends TestCase
     public function testAllContextsAreUnique(): void
     {
         $contexts = array_map(
-            fn (array $row) => $this->provider->{$row[0]}(),
+            function (array $row): string {
+                $context = $this->provider->{$row[0]}();
+                $this->assertIsString($context);
+
+                return $context;
+            },
             $this->contextMethodsProvider()
         );
 

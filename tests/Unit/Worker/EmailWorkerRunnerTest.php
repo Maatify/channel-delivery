@@ -167,7 +167,7 @@ final class EmailWorkerRunnerTest extends TestCase
         self::assertSame([], $this->logger->messages('warning'));
         self::assertSame(['Worker exiting for restart: database connection unavailable'], $this->logger->messages('critical'));
         self::assertSame(['Worker started', 'Worker database connection re-established', 'Worker database connection re-established'], $this->logger->messages('info'));
-        $last = $this->logger->records[array_key_last($this->logger->records)];
+        $last = $this->logger->records[count($this->logger->records) - 1];
         self::assertSame('critical', $last['level']);
     }
 

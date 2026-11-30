@@ -133,7 +133,7 @@ final class EmailWorkerConnectionMysqlTest extends AtomicHttpMysqlTestCase
         self::assertSame(2, $this->logger->count('Worker database connection failed'));
         self::assertSame(['Worker exiting for restart: database connection unavailable'], $this->logger->messages('critical'));
         self::assertSame(0, $this->logger->count('Worker database connection re-established'));
-        $exit = $this->logger->records[array_key_last($this->logger->records)];
+        $exit = $this->logger->records[count($this->logger->records) - 1];
         self::assertSame(3, $exit['context']['consecutive_connection_failures']);
         self::assertIsString($exit['context']['message']);
         self::assertStringContainsString('2002', $exit['context']['message']);
@@ -178,8 +178,10 @@ final class EmailWorkerConnectionMysqlTest extends AtomicHttpMysqlTestCase
         $shared = $container->get(PDO::class);
         self::assertInstanceOf(PDO::class, $shared);
         $shared->exec('SET SESSION time_zone = DEFAULT');
-        self::assertSame(202, $this->request($app, path: '/api/v1/email/enqueue')->getStatusCode());
-        self::assertSame(202, $this->request($app, path: '/api/v1/email/enqueue')->getStatusCode());
+        $first = $this->request($app, path: '/api/v1/email/enqueue');
+        $second = $this->request($app, path: '/api/v1/email/enqueue');
+        self::assertSame(202, $first->getStatusCode());
+        self::assertSame(202, $second->getStatusCode());
         $this->pdo->exec("UPDATE cd_email_queue SET status='processing', attempts=1, updated_at=NOW() - INTERVAL 360 SECOND WHERE id=1");
         $runner = $container->get(EmailWorkerRunner::class);
         self::assertInstanceOf(EmailWorkerRunner::class, $runner);
