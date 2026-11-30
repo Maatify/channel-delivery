@@ -44,18 +44,31 @@ def unreleased_content(changelog):
     return match.group(1)
 
 
+MIN_GIT_FOR_TAG_CHECKS = (2, 43)  # first release with "git show-ref --exists"
+
+
+def require_git_for_tag_checks():
+    version = subprocess.run(["git", "--version"], capture_output=True, text=True)
+    match = re.search(r"(\d+)\.(\d+)", version.stdout)
+    if version.returncode != 0 or not match or (int(match.group(1)), int(match.group(2))) < MIN_GIT_FOR_TAG_CHECKS:
+        raise ValueError("Release tag verification requires Git %d.%d or newer" % MIN_GIT_FOR_TAG_CHECKS)
+
+
 def published_tag_commit(source, target):
     """Commit of an existing vX.Y.Z tag, None if the tag does not exist; fails closed otherwise.
 
     Only the local repository is read: synchronise tags (git fetch --tags) before a local
     release qualification, and fetch tags in CI checkouts.
     """
+    require_git_for_tag_checks()
     ref = f"refs/tags/v{target}"
-    exists = subprocess.run(["git", "-C", str(source), "show-ref", "--verify", "--quiet", ref], capture_output=True, text=True)
-    if exists.returncode == 1:
+    # git show-ref --exists: 0 = the reference exists, 2 = it does not exist, anything
+    # else (for example 1 for a malformed reference) = it cannot be verified.
+    exists = subprocess.run(["git", "-C", str(source), "show-ref", "--exists", ref], capture_output=True, text=True)
+    if exists.returncode == 2:
         return None
     if exists.returncode != 0:
-        raise ValueError(f"Cannot verify release tag v{target}: git exited with {exists.returncode}")
+        raise ValueError(f"Cannot verify release tag v{target}: git show-ref --exists exited with {exists.returncode}")
     resolved = subprocess.run(["git", "-C", str(source), "rev-parse", "--verify", f"{ref}^{{commit}}"], capture_output=True, text=True)
     tagged = resolved.stdout.strip()
     if resolved.returncode != 0 or not re.fullmatch(r"[a-f0-9]{40}", tagged):
@@ -244,7 +257,7 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
 
 def tag_controls(target):
     """Release-tag verification in throwaway repositories: missing tag, matching tag,
-    a tag on another commit, and a source that cannot be verified."""
+    a tag on another commit, a malformed tag reference, and a source that cannot be verified."""
     with tempfile.TemporaryDirectory(prefix="channel-release-tags-") as directory:
         repo = Path(directory) / "repo"
         git = lambda *args: subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
@@ -258,7 +271,15 @@ def tag_controls(target):
         git("tag", f"v{target}", first)
         verify_release_tag(repo, target, first)  # positive: the tagged commit qualifies
         rejected = []
-        for case, source, commit in (("tag-on-other-commit", repo, second), ("tag-unverifiable", Path(directory) / "not-a-repository", second)):
+        malformed = Path(directory) / "malformed"
+        subprocess.run(["git", "clone", "-q", str(repo), str(malformed)], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(malformed), "tag", "-d", f"v{target}"], check=True, capture_output=True)
+        # Regression: a malformed tag reference must not be mistaken for a missing tag.
+        (malformed / ".git" / "refs" / "tags").mkdir(parents=True, exist_ok=True)
+        (malformed / ".git" / "refs" / "tags" / f"v{target}").write_text("not-a-commit\n")
+        for case, source, commit in (("tag-on-other-commit", repo, second),
+                                     ("tag-malformed-reference", malformed, second),
+                                     ("tag-unverifiable", Path(directory) / "not-a-repository", second)):
             Path(source).mkdir(exist_ok=True)
             try:
                 verify_release_tag(source, target, commit)

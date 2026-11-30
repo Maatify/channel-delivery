@@ -17,7 +17,9 @@ the approved exact stable version (`X.Y.Z`) and `<EXACT_MAIN_SHA>` the captured
   qualified commit. If the tag cannot be verified, qualification fails. A published
   version is never re-qualified on a different commit; new changes go to a new version.
 - The checker only reads the local repository. Synchronise tags before a local release
-  qualification (`git fetch --tags origin`); CI checkouts fetch tags.
+  qualification (`git fetch --tags origin`); CI checkouts fetch tags. Release tag
+  verification needs Git 2.43 or newer (`git show-ref --exists`); a malformed tag
+  reference fails the check instead of counting as a missing tag.
 
 ## Before the release integration is merged
 
