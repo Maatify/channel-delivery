@@ -3,6 +3,19 @@
 Target **2.1.0** upgrades the existing 2.x service to email-delivery 1.3.0.
 Record preparation, CI, publication and deployment as separate stages.
 
+## Source and release qualification
+
+- **Source qualification** runs on every push and pull request
+  (`tools/check_release_artifact.py` without `--target`). It checks the archive and the
+  exact source against the release the README documents. Changes made after that
+  release are recorded under CHANGELOG Unreleased while they are developed.
+- **Release qualification** (`--target X.Y.Z`) runs only for a release candidate: a
+  manual CI run with `release_target`, a `vX.Y.Z` tag push, or the commands below.
+  It requires the README target, the CHANGELOG allocation, an empty Unreleased
+  section and, when `vX.Y.Z` already exists, that the tag points at the qualified
+  commit. A published version is never re-qualified on a different commit; new
+  changes go to a new version.
+
 ## Before the release integration is merged
 
 - Allocate represented changes to undated CHANGELOG2.1.0, leaving Unreleased for
@@ -32,6 +45,8 @@ Normal contributor verification needs the full source clone, not the deployment 
 
 1. Pass full applicable CI: PHP8.4/8.5 validation, locked install, platform/audit,
    required HTTP/MySQL 9.2/MariaDB 11.4/Redis PHPUnit, max PHPStan, PHP lint and artifact check.
+   Run the workflow manually on the final SHA with `release_target` set so the
+   release qualification step runs as well as source qualification.
    A job with zero executed steps (for example Billing) is not PASS.
 2. Check the rendered README and external publication/asset links. Record failures,
    not a presumed PASS based solely on Markdown syntax.

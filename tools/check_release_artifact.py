@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Verify the deployable ZIP and exact-source identity; no network, extraction or publication."""
+"""Verify the deployable ZIP and exact-source identity; no network, extraction or publication.
+
+Two upstream modes:
+- Source qualification (no --target): every pushed or proposed commit. Checks archive
+  integrity, contents and exact source identity against the release the README documents,
+  and allows changes recorded under CHANGELOG Unreleased.
+- Release qualification (--target X.Y.Z): one exact SHA proposed or tagged as that release.
+  Additionally requires the target allocation, no entries under Unreleased and, when the
+  source is given, that an existing vX.Y.Z tag points at the qualified commit.
+"""
 import argparse
 import datetime
 import hashlib
@@ -31,7 +40,7 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
     if package not in ("maatify/channel-delivery", "maatify/athar-channel-delivery"):
         raise ValueError("Unsupported project identity")
     upstream = package == "maatify/channel-delivery"
-    if upstream and (target is None or not re.fullmatch(r"\d+\.\d+\.\d+", target)):
+    if upstream and target is not None and not re.fullmatch(r"\d+\.\d+\.\d+", target):
         raise ValueError("An exact stable SemVer target is required for the upstream release")
     if not upstream and target is not None:
         raise ValueError("Athar source checks do not select a release target")
@@ -53,7 +62,19 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
         if not all(n.startswith(prefix) for n in names):
             raise ValueError("Entries outside package root")
         files = {i.filename[len(prefix):]: z.read(i) for i in items}
-    guide = target if upstream else "README"
+    release = upstream and target is not None
+    documented = None
+    target_or_documented = None
+    if upstream:
+        # The release the shipped README documents; source mode checks against it.
+        documented_match = re.search(r"Artifact target: `(\d+\.\d+\.\d+)`", files.get("README.md", b"").decode())
+        documented = documented_match.group(1) if documented_match else None
+        if documented is None:
+            raise ValueError("Artifact identity or time-scoped publication snapshot missing")
+        if release and documented != target:
+            raise ValueError(f"README documents {documented}, not the requested release target {target}")
+        target_or_documented = target if release else documented
+    guide = target_or_documented if upstream else "README"
     missing = REQUIRED | {f"docs/releases/{guide}.md", f"docs/upgrade/{guide}.md"}
     if not upstream:
         missing |= {"templates/emails/order_confirmation/ar.twig", "templates/emails/order_delivered/en.twig"}
@@ -74,16 +95,16 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
     if packages.get("maatify/email-delivery") not in ("1.3.0", "v1.3.0"):
         raise ValueError("Unexpected email engine in qualified project lock")
     readme = files["README.md"].decode()
-    identity = f"Artifact target: `{target}`" if upstream else f"Artifact identity: `{package}`"
+    identity = f"Artifact target: `{target_or_documented}`" if upstream else f"Artifact identity: `{package}`"
     if identity not in readme or "Publication snapshot at preparation" not in readme:
         raise ValueError("Artifact identity or time-scoped publication snapshot missing")
-    if upstream and f"maatify/channel-delivery channel-delivery {target}" not in readme:
+    if upstream and f"maatify/channel-delivery channel-delivery {target_or_documented}" not in readme:
         raise ValueError("Exact-target install guidance missing")
     if "Modern PHP Libraries" not in readme or not readme.rstrip().endswith("</div>"):
         raise ValueError("Canonical footer missing/not final")
     changelog = files["CHANGELOG.md"].decode()
     if upstream:
-        allocation = re.search(r"^## \[" + re.escape(target) + r"\](?: - (\d{4}-\d{2}-\d{2}))?$", changelog, re.M)
+        allocation = re.search(r"^## \[" + re.escape(target_or_documented) + r"\](?: - (\d{4}-\d{2}-\d{2}))?$", changelog, re.M)
         if not allocation:
             raise ValueError("Exact-target changelog allocation missing")
         if allocation.group(1):
@@ -91,7 +112,7 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
     unreleased = re.search(r"^## \[Unreleased\]\s*(.*?)^## ", changelog, re.M | re.S)
     if len(re.findall(r"^## \[Unreleased\]$", changelog, re.M)) != 1:
         raise ValueError("Expected exactly one Unreleased section")
-    if upstream and (not unreleased or re.search(r"^[-*] ", unreleased.group(1), re.M)):
+    if release and (not unreleased or re.search(r"^[-*] ", unreleased.group(1), re.M)):
         raise ValueError("Allocated changes remain under Unreleased")
     if "mailto:mohamed@maatify.dev" not in files["SECURITY.md"].decode():
         raise ValueError("Private security-reporting route missing")
@@ -116,13 +137,20 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
                 expected_files = {i.filename: expected.read(i) for i in expected.infolist() if not i.is_dir()}
             if files != expected_files:
                 raise ValueError("Archive inventory/content differs from exact Git export")
+            if release:
+                # A published version is immutable: never qualify another commit under its number.
+                tagged = subprocess.run(["git", "-C", str(source), "rev-parse", "--verify", "--quiet", f"refs/tags/v{target}^{{commit}}"],
+                                        capture_output=True, text=True).stdout.strip()
+                if tagged and tagged != commit:
+                    raise ValueError(f"v{target} is already published from {tagged}; qualify new changes in source mode or under a new version")
         for name, data in files.items():
             path = (source / name).resolve()
             if not path.is_relative_to(source) or not path.is_file() or path.read_bytes() != data:
                 raise ValueError("Archive/source content mismatch: " + name)
     elif commit:
         raise ValueError("--commit requires --source")
-    return {"target": target, "package": manifest["name"], "file_count": len(files),
+    return {"target": target, "mode": "release" if release else "source", "documented_release": documented,
+            "package": manifest["name"], "file_count": len(files),
             "archive_sha256": hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
             "exact_clean_commit": commit, "qualification": "exact-source-artifact" if commit else "snapshot-only", "result": "PASS"}
 
@@ -133,8 +161,13 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
         original = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
     readme = next(n for n in original if n == "README.md" or n.count("/") == 1 and n.endswith("/README.md"))
     prefix = readme[:-len("README.md")]
+    documented = re.search(r"Artifact target: `(\d+\.\d+\.\d+)`", original[readme].decode())
+    identity_target = target or (documented.group(1) if documented else None)
+    cases = ["missing-readme", "secret-env", "git-pointer", "stale-identity"]
+    if target:
+        cases.append("unreleased-entry")  # release mode must refuse unallocated changes
     with tempfile.TemporaryDirectory(prefix="channel-release-check-") as directory:
-        for case in ("missing-readme", "secret-env", "git-pointer", "stale-identity"):
+        for case in cases:
             changed = dict(original)
             if case == "missing-readme":
                 del changed[readme]
@@ -142,8 +175,11 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                 changed[prefix + ".env"] = b"fixture only\n"
             elif case == "git-pointer":
                 changed[prefix + ".git"] = b"gitdir: /fixture-only\n"
+            elif case == "unreleased-entry":
+                changelog = prefix + "CHANGELOG.md"
+                changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n- Fixture-only unallocated change.\n", 1)
             else:
-                identity = f"Artifact target: `{target}`" if target else f"Artifact identity: `{package}`"
+                identity = f"Artifact target: `{identity_target}`" if identity_target else f"Artifact identity: `{package}`"
                 changed[readme] = changed[readme].replace(identity.encode(), b"Artifact identity: `incorrect-fixture`")
             path = Path(directory) / (case + ".zip")
             with zipfile.ZipFile(path, "w") as z:
@@ -154,12 +190,22 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
             except (ValueError, KeyError):
                 continue
             raise ValueError("Negative control was not rejected: " + case)
-    return 4
+        if not target:
+            # Positive control: source qualification must accept changes recorded under Unreleased.
+            changed = dict(original)
+            changelog = prefix + "CHANGELOG.md"
+            changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n- Fixture-only unallocated change.\n", 1)
+            path = Path(directory) / "unreleased-entry-accepted.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                for name, data in changed.items():
+                    z.writestr(name, data)
+            check(path, target, package=package)
+    return len(cases)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", help="Exact upstream release target; omit for Athar source checks")
+    parser.add_argument("--target", help="Release qualification for an exact X.Y.Z; omit for source qualification")
     parser.add_argument("--package", default="maatify/channel-delivery", choices=["maatify/channel-delivery", "maatify/athar-channel-delivery"])
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--source", type=Path)
