@@ -9,16 +9,17 @@ Security support continues for both published major lines.
 
 | Published release line | Security fixes | Latest Stable |
 | --- | --- | --- |
-| 1.x | Supported | [v1.1.0](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.0) |
-| 2.x | Supported | [v2.1.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0) |
+| 1.x | Supported | [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) |
+| 2.x | Supported | [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) |
 
 For newer releases, see the [release history](https://github.com/Maatify/channel-delivery/releases).
 The default-branch policy records the current support state. Published artifacts
 retain their own documentation and platform requirements.
 
-The 2.1.0 project requires PHP 8.4 or later within PHP 8. See the
-[2.1.0 release guide](docs/releases/2.1.0.md) and the
-[2.1.0 upgrade notes](docs/upgrade/2.1.0.md).
+The 2.1.1 project requires PHP 8.4 or later within PHP 8. See the
+[2.1.1 release guide](docs/releases/2.1.1.md) and the
+[2.1.1 upgrade notes](docs/upgrade/2.1.1.md). Published advisories are listed under
+[Security advisories](https://github.com/Maatify/channel-delivery/security/advisories).
 
 ## Reporting a vulnerability
 

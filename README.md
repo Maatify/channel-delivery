@@ -20,14 +20,14 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 ---
 
-**Artifact target: `2.1.0`** — project release identity; HTTP API versioning is separate.
+**Artifact target: `2.1.1`** — project release identity; HTTP API versioning is separate.
 
-**Latest Stable: [v2.1.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0)**, published on
-2026-11-24 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
-See the [release guide](docs/releases/2.1.0.md) and [upgrade guide](docs/upgrade/2.1.0.md).
+**Latest Stable: [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1)**, published on
+2026-12-01 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
+See the [release guide](docs/releases/2.1.1.md) and [upgrade guide](docs/upgrade/2.1.1.md).
 See the tagged README for the historical
-[Publication snapshot at preparation (2026-11-23)](https://github.com/Maatify/channel-delivery/blob/756e649df1135e9111be5ff87764d5042c91e3e1/README.md#maatify-channel-delivery).
-Security support covers both 1.x and 2.x. [Security policy](SECURITY.md)
+[Publication snapshot at preparation (2026-12-01)](https://github.com/Maatify/channel-delivery/blob/41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88/README.md#maatify-channel-delivery).
+Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x. [Security policy](SECURITY.md)
 
 ## Overview
 
@@ -173,10 +173,10 @@ See [v2 examples](examples/README.md) for same-key recovery and no-send usage.
 ## Installation
 
 A generic `composer create-project maatify/channel-delivery` follows the Stable channel
-on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin 2.1.0:
+on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin 2.1.1:
 
 ```bash
-composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.0
+composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.1
 cd channel-delivery
 ```
 
@@ -369,6 +369,7 @@ those paths to [the monitor](docs/how-to/run-worker.md#monitor-queue-stalls).
 
 * [Documentation Index](docs/index.md)
 * [Usage Guide](docs/guides/USAGE_GUIDE.md)
+* [2.1.1 Upgrade Guide](docs/upgrade/2.1.1.md)
 * [2.1.0 Upgrade Guide](docs/upgrade/2.1.0.md)
 * [Configuration / CLI Reference](docs/reference/configuration.md)
 * [Atomic v2 Contract](docs/api/email-atomic.md)
