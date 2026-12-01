@@ -13,7 +13,8 @@
 - [Upgrade](docs/upgrade/2.1.0.md): processing lease, schema checks and worker rollout.
 
 ## Release and community
-- [2.1.0 target](docs/releases/2.1.0.md): candidate changes and qualification.
+- [2.1.1 target](docs/releases/2.1.1.md): security patch for client-IP derivation behind trusted ingress.
+- [2.1.0 release](docs/releases/2.1.0.md): previous release changes.
 - [Published 2.0.0](docs/releases/2.0.0.md): published-source evidence, compatibility and curated notes.
 - [Qualification checklist](docs/releases/RELEASE_CHECKLIST.md): exact-SHA gates and archive verification before publication.
 - [Security](SECURITY.md): support and private reporting.

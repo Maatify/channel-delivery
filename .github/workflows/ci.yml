@@ -261,6 +261,30 @@ jobs:
         if: matrix.php == '8.4' && matrix.database == 'mysql:9.2'
         run: |
           release_sha="$(git rev-parse HEAD)"
-          git archive --format=zip --output="$RUNNER_TEMP/channel-delivery-2.1.0.zip" "$release_sha"
-          python3 tools/check_release_artifact.py --target 2.1.0 \
-            --archive "$RUNNER_TEMP/channel-delivery-2.1.0.zip" --source . --commit "$release_sha" --self-test
+          git archive --format=zip --output="$RUNNER_TEMP/channel-delivery-2.1.1.zip" "$release_sha"
+          python3 tools/check_release_artifact.py --target 2.1.1 \
+            --archive "$RUNNER_TEMP/channel-delivery-2.1.1.zip" --source . --commit "$release_sha" --self-test
+
+  proxy-e2e:
+    # Generic client-IP checks through real nginx proxies (tests/proxy-e2e/run-generic.sh):
+    # isolated network, synthetic endpoint only, no SMTP.
+    name: Proxy client IP (generic real-proxy checks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run the generic real-proxy checks
+        run: tests/proxy-e2e/run-generic.sh
+
+  proxy-profile-nginx-nftables:
+    # Optional reference profile evidence: OS-level isolation with nginx + nftables on one
+    # host (tests/proxy-e2e/run-profile.sh). Not a service prerequisite.
+    name: Reference profile (nginx + nftables isolation)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run the reference profile isolation checks
+        run: tests/proxy-e2e/run-profile.sh

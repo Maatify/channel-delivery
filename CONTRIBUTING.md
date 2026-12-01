@@ -45,6 +45,14 @@ No two destructive suites may share that fixture concurrently. Never point it at
 an application/production database, even if a name happens to end `_test`.
 
 CI runs the required fixture on PHP 8.4/8.5 with both database engines, plus validation, audit, PHPStan and lint.
+
+Client-IP derivation behind trusted ingress is also checked through real nginx proxies in
+Docker (isolated network, synthetic endpoint only, no SMTP); each runs as its own CI job:
+
+```bash
+tests/proxy-e2e/run-generic.sh   # generic real-proxy checks
+tests/proxy-e2e/run-profile.sh   # optional nginx + nftables reference profile (needs CAP_NET_ADMIN)
+```
 Run PHP lint on src/tests/config/scripts/docs/examples, and `for example in examples/*.sh; do bash -n "$example"; done`.
 The optional [timing smoke command](docs/how-to/synthetic-email-operations.md#qualification-and-limited-timing)
 is descriptive and kept out of normal CI; no latency-equality assertion is a product guarantee.

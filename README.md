@@ -20,11 +20,11 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 ---
 
-**Artifact target: `2.1.0`** — project release identity; HTTP API versioning is separate.
+**Artifact target: `2.1.1`** — project release identity; HTTP API versioning is separate.
 
-**Publication snapshot at preparation (2026-11-23):** `2.1.0` is unpublished.
-The published baseline is [2.0.0](docs/releases/2.0.0.md). See the
-[2.1.0 release guide](docs/releases/2.1.0.md) and [upgrade guide](docs/upgrade/2.1.0.md).
+**Publication snapshot at preparation (2026-12-01):** `2.1.1` is unpublished.
+The published baseline is [2.1.0](docs/releases/2.1.0.md). See the
+[2.1.1 release guide](docs/releases/2.1.1.md) and [upgrade guide](docs/upgrade/2.1.1.md).
 Security support covers both 1.x and 2.x. [Security policy](SECURITY.md)
 
 ## Overview
@@ -176,14 +176,14 @@ A generic `composer create-project maatify/channel-delivery` follows that channe
 Install the published 2.0.0 project with:
 
 ```bash
-composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.0.0
+composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.0
 cd channel-delivery
 ```
 
-Once 2.1.0 is published, select it explicitly with:
+Once 2.1.1 is published, select it explicitly with:
 
 ```bash
-composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.0
+composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.1
 ```
 
 For source review or contribution, use a reviewed checkout:
@@ -375,7 +375,9 @@ those paths to [the monitor](docs/how-to/run-worker.md#monitor-queue-stalls).
 
 * [Documentation Index](docs/index.md)
 * [Usage Guide](docs/guides/USAGE_GUIDE.md)
+* [2.1.1 Upgrade Guide](docs/upgrade/2.1.1.md)
 * [2.1.0 Upgrade Guide](docs/upgrade/2.1.0.md)
+* [Client IP behind trusted ingress](docs/how-to/reverse-proxy.md)
 * [Configuration / CLI Reference](docs/reference/configuration.md)
 * [Atomic v2 Contract](docs/api/email-atomic.md)
 * [Synthetic Contract](docs/api/email-synthetic.md)
