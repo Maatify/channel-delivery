@@ -21,8 +21,12 @@ name: channel-delivery CI
 on:
   push:
     branches: [ main, dev ]
+    # A version tag runs the workflow again on that exact commit.
+    tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ main, dev ]
+  # Maintenance-line branches are neither main nor dev: start the workflow manually on them.
+  workflow_dispatch:
 
 jobs:
   quality:
