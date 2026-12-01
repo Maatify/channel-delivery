@@ -36,6 +36,11 @@ All notable changes to this project will be documented in this file.
   client addresses.
 - `ApiKeyMiddleware::__construct(..., array $trustedProxies = [])` is unchanged; an entry
   that is not an IP address now throws `InvalidArgumentException` instead of being kept.
+- Clear compiled caches before restarting. With the HTTP service and every worker stopped,
+  empty `var/cache/di` in the release directory (PHP-DI compiles the container there
+  when `APP_ENV` is `production`) and the Twig cache `var/cache/twig` under each process's
+  working directory, then start them on 1.1.1. A container compiled by 1.1.0 keeps
+  running the 1.1.0 container wiring instead of the 1.1.1 configuration code.
 - Run `composer update maatify/email-delivery` after upgrading. It installs the newest
   supported engine (1.2.x today). If an installation already resolved email-delivery
   1.3.0, its worker does not start until this update moves it back into the supported
