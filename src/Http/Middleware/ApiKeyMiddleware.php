@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maatify\ChannelDelivery\Http\Middleware;
 
 use Maatify\ChannelDelivery\ApiKey\ApiKeyRepositoryInterface;
+use Maatify\ChannelDelivery\Http\ClientIpResolver;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -15,23 +16,24 @@ final readonly class ApiKeyMiddleware implements MiddlewareInterface
 {
     public const ATTRIBUTE = 'api_key';
 
+    private ClientIpResolver $clientIps;
+
     /**
      * @param list<string> $trustedProxies
-     *   List of trusted reverse proxy IPs.
-     *   When set, X-Forwarded-For is trusted ONLY from these IPs.
-     *   Configure via TRUSTED_PROXIES env (comma-separated).
-     *   Leave empty for direct connections (no proxy).
+     *   Exact IP addresses of the explicitly trusted ingress (TRUSTED_PROXIES); empty for
+     *   direct connections. Same parameter as before; the behaviour is hardened (see
+     *   ClientIpResolver): forwarded metadata is read from the right, a request from a
+     *   trusted peer without an independent client address is refused, and an entry that
+     *   is not an IP address is rejected here instead of being ignored.
      *
-     * Examples:
-     *   TRUSTED_PROXIES=10.0.0.1                  ← single proxy
-     *   TRUSTED_PROXIES=10.0.0.1,10.0.0.2         ← multiple proxies
-     *   TRUSTED_PROXIES=                           ← no proxy (direct)
+     * @throws \InvalidArgumentException when an entry is not an IP address
      */
     public function __construct(
         private ApiKeyRepositoryInterface $repository,
         private ResponseFactoryInterface $responseFactory,
-        private array                    $trustedProxies = [],
+        array                            $trustedProxies = [],
     ) {
+        $this->clientIps = new ClientIpResolver($trustedProxies);
     }
 
     public function process(
@@ -53,9 +55,15 @@ final readonly class ApiKeyMiddleware implements MiddlewareInterface
         }
 
         // ── 3. Validate IP ────────────────────────────────────
-        $clientIp = $this->resolveClientIp($request);
+        $remote   = $request->getServerParams()['REMOTE_ADDR'] ?? '';
+        $clientIp = $this->clientIps->resolve(is_string($remote) ? $remote : '', $request->getHeaderLine('X-Forwarded-For'));
 
-        if (!in_array($clientIp, $apiKey->ipWhitelist, true)) {
+        if ($clientIp === null) {
+            // Fail closed: never fall back to the proxy's own address.
+            return $this->forbidden('Client IP could not be determined');
+        }
+
+        if (!$this->isAllowed($clientIp, $apiKey->ipWhitelist)) {
             return $this->forbidden("IP not allowed: {$clientIp}");
         }
 
@@ -82,31 +90,16 @@ final readonly class ApiKeyMiddleware implements MiddlewareInterface
         return (new \DateTimeImmutable())->getTimestamp() - $lastUsedAt->getTimestamp() > 60;
     }
 
-    private function resolveClientIp(ServerRequestInterface $request): string
+    /** @param list<string> $whitelist */
+    private function isAllowed(string $clientIp, array $whitelist): bool
     {
-        $serverParams = $request->getServerParams();
-        $remote       = $serverParams['REMOTE_ADDR'] ?? '';
-        $remoteAddr   = is_string($remote) ? $remote : '';
-
-        // Trust X-Forwarded-For ONLY if the request arrives from a known proxy.
-        // Without this guard, any client can spoof their IP by sending
-        // X-Forwarded-For: 1.2.3.4 and bypass IP whitelisting.
-        if (
-            $this->trustedProxies !== []
-            && in_array($remoteAddr, $this->trustedProxies, true)
-        ) {
-            $forwarded = $request->getHeaderLine('X-Forwarded-For');
-            if ($forwarded !== '') {
-                // X-Forwarded-For: client, proxy1, proxy2
-                // The leftmost IP is the original client.
-                $clientIp = trim(explode(',', $forwarded)[0]);
-                if (filter_var($clientIp, FILTER_VALIDATE_IP) !== false) {
-                    return $clientIp;
-                }
+        foreach ($whitelist as $allowed) {
+            if (ClientIpResolver::canonical($allowed) === $clientIp) {
+                return true;
             }
         }
 
-        return $remoteAddr;
+        return false;
     }
 
     private function unauthorized(string $message): ResponseInterface

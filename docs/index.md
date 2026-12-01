@@ -16,6 +16,7 @@ Email is implemented; Telegram, SMS and Push remain planned.
 - [Worker](how-to/run-worker.md): connection recovery, exit codes and queue-stall monitoring.
 - [Atomic schema/binding rollout and recovery](how-to/atomic-email-rollout.md).
 - [Synthetic schema, retention and bounded maintenance](how-to/synthetic-email-operations.md).
+- [Client IP behind trusted ingress](how-to/reverse-proxy.md): trust contract and an optional reference profile.
 - [Upgrade to project 2.1.0](upgrade/2.1.0.md) and [historical 2.0.0 upgrade](upgrade/2.0.0.md).
 
 ## Release and community

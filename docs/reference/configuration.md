@@ -109,11 +109,20 @@ that key's real/synthetic operations, not across every rotated key of a namespac
 If Redis is unavailable the existing policy is fail-open. It is not a general
 DoS-protection or strict storage-quota guarantee.
 
-TRUSTED_PROXIES is a comma-separated list of **exact proxy IP strings**. CIDR is
-not implemented. X-Forwarded-For is used only if the direct REMOTE_ADDR exactly
-matches this list; otherwise it is ignored. API-key IP whitelists also use exact
-addresses; key-creation CLI accepts IPs, not CIDR. Leave trusted proxies empty for
-direct connections. Match your actual proxy chain and never whitelist arbitrary proxies.
+TRUSTED_PROXIES is unset or empty for direct connections, otherwise a comma-separated
+list of **exact IP addresses** of explicitly trusted ingress (spaces around an address are
+allowed). CIDR is not implemented. A value that is not a string, an entry that is not an IP
+address, or an empty entry (`" "`, `","`, `"127.0.0.2,"`, `"a,,b"`) stops the service
+instead of being repaired or disabling proxy trust. X-Forwarded-For is used only when the
+direct REMOTE_ADDR is trusted ingress, and it is read **from the right**: the client is the
+nearest address that is not trusted, so addresses a client prepends are never trusted. A
+request from trusted ingress without a usable client address (no, empty or malformed
+header, or only trusted hops) is refused (`403 Client IP could not be determined`) instead of
+being attributed to the ingress. Addresses are compared in canonical form (any IPv6
+notation; `::ffff:a.b.c.d` equals `a.b.c.d`). API-key IP whitelists use exact addresses;
+key-creation CLI accepts IPs, not CIDR. The deployment must keep trusted ingress exclusive;
+see [Client IP behind trusted ingress](../how-to/reverse-proxy.md) for the trust contract and
+an optional reference profile.
 
 ## Optional synthetic retention
 
