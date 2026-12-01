@@ -173,7 +173,7 @@ See [v2 examples](examples/README.md) for same-key recovery and no-send usage.
 The published Stable channel is available through the [registry](https://packagist.org/packages/maatify/channel-delivery).
 A generic `composer create-project maatify/channel-delivery` follows that channel and does not select an unpublished target.
 
-Install the published 2.0.0 project with:
+Install the published 2.1.0 project with:
 
 ```bash
 composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.0
