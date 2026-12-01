@@ -13,6 +13,15 @@ All notable changes to this project will be documented in this file.
   the deployment trust contract and documents nginx + nftables as an optional, tested
   reference profile.
 
+### Fixed
+- `maatify/email-delivery` is constrained to `>=1.1.0 <1.3.0`. The previous `^1.0` let a
+  fresh install or `composer update` resolve email-delivery 1.3.0, whose worker
+  constructor (`PDO|Closure $pdo`) the 1.x container cannot autowire: the email worker
+  failed to start and accepted jobs stayed pending. 1.0.x is excluded because it has no
+  Reply-To support, which the 1.x enqueue contract (`reply_to`) passes to the engine.
+- The worker unit test's PDO mock now matches the service's PDO (exception error mode)
+  and reports the 1.x queue columns, so it runs against every supported engine version.
+
 ### Migration
 - `TRUSTED_PROXIES` is now strict: only unset, empty, or comma-separated exact IP
   addresses. `.env.example` previously mentioned CIDR ranges, but they never matched; such
@@ -27,7 +36,13 @@ All notable changes to this project will be documented in this file.
   client addresses.
 - `ApiKeyMiddleware::__construct(..., array $trustedProxies = [])` is unchanged; an entry
   that is not an IP address now throws `InvalidArgumentException` instead of being kept.
-- No schema, dependency, HTTP contract or PHP requirement change (PHP 8.2+).
+- Run `composer update maatify/email-delivery` after upgrading. It installs the newest
+  supported engine (1.2.x today). If an installation already resolved email-delivery
+  1.3.0, its worker does not start until this update moves it back into the supported
+  range; jobs accepted meanwhile stay pending in the queue for the worker.
+  email-delivery 1.3.0 is supported by the 2.x line (2.1.0 and later).
+- No schema, HTTP contract or PHP requirement change (PHP 8.2+). The only dependency
+  change is the email-delivery constraint above.
 
 ## [1.1.0] - 2026-05-17
 

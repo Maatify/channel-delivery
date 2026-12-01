@@ -66,7 +66,8 @@ Applications enqueue notification jobs via HTTP. Workers then process the queue 
 The email delivery pipeline is powered internally by the
 [`maatify/email-delivery`](https://github.com/Maatify/email-delivery)
 library, which provides the rendering, transport abstraction,
-and delivery engine.
+and delivery engine. The 1.x line supports email-delivery `>=1.1.0 <1.3.0`;
+email-delivery 1.3.0 is supported by the 2.x line (2.1.0 and later).
 
 ---
 

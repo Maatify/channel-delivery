@@ -35,6 +35,23 @@ final class WorkerTest extends TestCase
         $statementMock->method('fetchAll')->willReturn([]);
         $pdoMock->method('prepare')->willReturn($statementMock);
         $pdoMock->method('beginTransaction')->willReturn(true);
+        $pdoMock->method('commit')->willReturn(true);
+        // Same error mode as the service's PDO (config/container.php).
+        $pdoMock->method('getAttribute')->willReturnMap([[\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION]]);
+
+        // The engine reads the queue's column metadata before claiming rows; report the
+        // columns of the 1.x schema (migrations/001_create_email_queue.sql).
+        $queueColumns = ['id', 'entity_type', 'entity_id', 'recipient_encrypted', 'recipient_iv',
+            'recipient_tag', 'recipient_key_id', 'payload_encrypted', 'payload_iv', 'payload_tag',
+            'payload_key_id', 'template_key', 'language', 'sender_type', 'priority', 'status',
+            'attempts', 'last_error', 'scheduled_at', 'retry_after', 'sent_at', 'created_at', 'updated_at'];
+        $metadataMock = $this->createMock(\PDOStatement::class);
+        $metadataMock->method('columnCount')->willReturn(count($queueColumns));
+        $metadataMock->method('getColumnMeta')->willReturnCallback(
+            static fn (int $index): array|false => isset($queueColumns[$index]) ? ['name' => $queueColumns[$index]] : false
+        );
+        $metadataMock->method('closeCursor')->willReturn(true);
+        $pdoMock->method('query')->willReturn($metadataMock);
 
         $workerMock = new EmailQueueWorker(
             $pdoMock,
