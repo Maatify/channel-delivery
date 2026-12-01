@@ -114,6 +114,13 @@ Normal contributor verification needs the full source clone, not the deployment 
 
 Historical record; do not re-qualify these versions on another commit.
 
+- **2.1.1**: tag `v2.1.1` at `41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88` on the `2.x`
+  maintenance branch, published 2026-12-01. Security patch for
+  [GHSA-2w5m-m6w3-c3xm](https://github.com/Maatify/channel-delivery/security/advisories/GHSA-2w5m-m6w3-c3xm);
+  no dependency, lock, platform or schema change from 2.1.0. Guide: [2.1.1](2.1.1.md).
+- **1.1.1**: tag `v1.1.1` at `776ee4e98c623c865366f806ff7fefc89859eade` on the `1.x`
+  maintenance branch, published 2026-12-01. The same security fix for 1.x; also constrains
+  `maatify/email-delivery` to `>=1.1.0 <1.3.0`. Notes: [CHANGELOG](../../CHANGELOG.md).
 - **2.1.0**: tag `v2.1.0` at `756e649df1135e9111be5ff87764d5042c91e3e1`, published
   2026-11-24. Upgrades the existing 2.x service to email-delivery 1.3.0; its dependency
   scope covered email-delivery adoption and the approved Twig 3.31.1 security update
