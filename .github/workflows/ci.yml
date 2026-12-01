@@ -234,3 +234,27 @@ jobs:
         run: |
           find ./src ./tests -type f -name "*.php" -print0 \
             | xargs -0 -n1 php -l
+
+  proxy-e2e:
+    # Generic client-IP checks through real nginx proxies (tests/proxy-e2e/run-generic.sh):
+    # isolated network, v1 enqueue with no worker and no SMTP.
+    name: Proxy client IP (generic real-proxy checks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run the generic real-proxy checks
+        run: tests/proxy-e2e/run-generic.sh
+
+  proxy-profile-nginx-nftables:
+    # Optional reference profile evidence: OS-level isolation with nginx + nftables on one
+    # host (tests/proxy-e2e/run-profile.sh). Not a service prerequisite.
+    name: Reference profile (nginx + nftables isolation)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run the reference profile isolation checks
+        run: tests/proxy-e2e/run-profile.sh

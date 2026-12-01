@@ -7,6 +7,7 @@ namespace Tests\Unit\Http\Middleware;
 use Maatify\ChannelDelivery\ApiKey\ApiKeyRepositoryInterface;
 use Maatify\ChannelDelivery\ApiKey\DTO\ApiKeyDTO;
 use Maatify\ChannelDelivery\Http\Middleware\ApiKeyMiddleware;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -244,15 +245,14 @@ final class ApiKeyMiddlewareTest extends TestCase
     }
 
     #[Test]
-    public function testXForwardedForPicksLeftmostIp(): void
+    public function testClientIsTheNearestUntrustedAddressFromTheRight(): void
     {
-        $this->repository->method('findByRawKey')->willReturn(
-            $this->makeDto(ip: '5.5.5.5')
-        );
+        // Two trusted proxies: 10.0.0.2 forwarded to 10.0.0.1, which reached the service.
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '5.5.5.5'));
         $this->repository->method('touchLastUsed');
 
-        $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1'])->process(
-            $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: '5.5.5.5, 10.0.0.2, 10.0.0.3'),
+        $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1', '10.0.0.2'])->process(
+            $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: '5.5.5.5, 10.0.0.2'),
             $this->makeHandler()
         );
 
@@ -260,20 +260,102 @@ final class ApiKeyMiddlewareTest extends TestCase
     }
 
     #[Test]
-    public function testInvalidXForwardedForFallsBackToRemoteAddr(): void
+    public function testAddressesTheClientPrependsAreNeverTrusted(): void
     {
-        // XFF is invalid IP → falls back to REMOTE_ADDR (proxy IP) → whitelisted → 200
-        $this->repository->method('findByRawKey')->willReturn(
-            $this->makeDto(ip: '10.0.0.1')
-        );
-        $this->repository->method('touchLastUsed');
+        // The client sends "X-Forwarded-For: 5.5.5.5"; the proxy appends the real peer 9.9.9.9.
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '5.5.5.5'));
 
         $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1'])->process(
-            $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: 'not-a-valid-ip'),
+            $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: '5.5.5.5, 9.9.9.9'),
+            $this->makeHandler()
+        );
+
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertStringContainsString('9.9.9.9', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function testAnUntrustedHopIsNotSkipped(): void
+    {
+        // 10.0.0.3 is not a trusted proxy, so it is the client, whatever it claims before it.
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '5.5.5.5'));
+
+        $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1'])->process(
+            $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: '5.5.5.5, 10.0.0.3'),
+            $this->makeHandler()
+        );
+
+        $this->assertSame(403, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function testMalformedForwardedForFailsClosedEvenWhenTheProxyIsAllowlisted(): void
+    {
+        // The proxy's own address is allowlisted; a malformed header must not fall back to it.
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '10.0.0.1'));
+
+        foreach (['not-a-valid-ip', '5.5.5.5, not-an-ip', '5.5.5.5,,', 'unknown'] as $forwarded) {
+            $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1'])->process(
+                $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: $forwarded),
+                $this->makeHandler()
+            );
+
+            $this->assertSame(403, $response->getStatusCode(), $forwarded);
+            $this->assertStringContainsString('Client IP could not be determined', (string) $response->getBody());
+        }
+    }
+
+    #[Test]
+    public function testTrustedProxyWithoutClientIdentityFailsClosed(): void
+    {
+        // The proxy's own address is allowlisted; without a forwarded client it must not pass.
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '10.0.0.1'));
+
+        foreach ([null, '', '   ', '10.0.0.1', '10.0.0.2, 10.0.0.1'] as $forwarded) {
+            $response = $this->makeMiddleware(trustedProxies: ['10.0.0.1', '10.0.0.2'])->process(
+                $this->makeRequest(remoteAddr: '10.0.0.1', forwarded: $forwarded),
+                $this->makeHandler()
+            );
+
+            $this->assertSame(403, $response->getStatusCode(), var_export($forwarded, true));
+            $this->assertStringContainsString('Client IP could not be determined', (string) $response->getBody());
+        }
+    }
+
+    #[Test]
+    public function testAllowlistComparesCanonicalAddresses(): void
+    {
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '2001:db8::1'));
+        $this->repository->method('touchLastUsed');
+
+        $response = $this->makeMiddleware()->process(
+            $this->makeRequest(remoteAddr: '2001:0DB8:0:0:0:0:0:1'),
             $this->makeHandler()
         );
 
         $this->assertSame(200, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function testIpv4MappedPeerMatchesItsIpv4Allowlist(): void
+    {
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '5.5.5.5'));
+        $this->repository->method('touchLastUsed');
+
+        $response = $this->makeMiddleware()->process(
+            $this->makeRequest(remoteAddr: '::ffff:5.5.5.5'),
+            $this->makeHandler()
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function testInvalidTrustedProxyIsRejectedAtConstruction(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('TRUSTED_PROXIES');
+        $this->makeMiddleware(trustedProxies: ['10.0.0.0/8']);
     }
 
     // ── Success ───────────────────────────────────────────────
@@ -315,5 +397,69 @@ final class ApiKeyMiddlewareTest extends TestCase
 
         // Handler was called — middleware passed the request through
         $this->assertNotNull($capturedRequest);
+    }
+
+    // ── Constructor compatibility (former array / named trustedProxies contract) ──
+
+    #[Test]
+    public function testDefaultConstructorStillMeansDirectConnections(): void
+    {
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '1.2.3.4'));
+        $this->repository->method('touchLastUsed');
+
+        $middleware = new ApiKeyMiddleware($this->repository, $this->responseFactory);
+
+        // The forwarded header is ignored without trusted proxies, as before.
+        $this->assertSame(200, $middleware->process($this->makeRequest(remoteAddr: '1.2.3.4', forwarded: '9.9.9.9'), $this->makeHandler())->getStatusCode());
+    }
+
+    #[Test]
+    public function testPositionalArrayOfTrustedProxiesIsStillAccepted(): void
+    {
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '5.5.5.5'));
+        $this->repository->method('touchLastUsed');
+
+        $middleware = new ApiKeyMiddleware($this->repository, $this->responseFactory, ['10.0.0.1']);
+
+        $this->assertSame(200, $middleware->process($this->makeRequest(remoteAddr: '10.0.0.1', forwarded: '5.5.5.5'), $this->makeHandler())->getStatusCode());
+    }
+
+    #[Test]
+    public function testNamedTrustedProxiesArgumentIsStillAcceptedWithHardenedBehaviour(): void
+    {
+        $this->repository->method('findByRawKey')->willReturn($this->makeDto(ip: '10.0.0.1'));
+
+        $middleware = new ApiKeyMiddleware(
+            repository:      $this->repository,
+            responseFactory: $this->responseFactory,
+            trustedProxies:  ['10.0.0.1'],
+        );
+
+        // Same argument, hardened behaviour: no fallback to the trusted peer's own address.
+        $response = $middleware->process($this->makeRequest(remoteAddr: '10.0.0.1'), $this->makeHandler());
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertStringContainsString('Client IP could not be determined', (string) $response->getBody());
+    }
+
+    /** @return iterable<string, array{list<string>}> */
+    public static function invalidTrustedProxyArrays(): iterable
+    {
+        yield 'empty entry' => [['10.0.0.1', '']];
+        yield 'blank entry' => [[' ']];
+        yield 'cidr' => [['10.0.0.0/8']];
+        yield 'hostname' => [['proxy.internal']];
+    }
+
+    /**
+     * The former array argument is validated, never filtered: an invalid entry is rejected.
+     *
+     * @param list<string> $trustedProxies
+     */
+    #[Test]
+    #[DataProvider('invalidTrustedProxyArrays')]
+    public function testInvalidArrayEntriesAreRejectedNotDropped(array $trustedProxies): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new ApiKeyMiddleware($this->repository, $this->responseFactory, $trustedProxies);
     }
 }

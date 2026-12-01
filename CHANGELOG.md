@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1]
+
+### Security
+- Client IP behind a reverse proxy: X-Forwarded-For from trusted ingress is read from the
+  right, so addresses a client prepends are never trusted; a request from trusted ingress
+  without a usable client address (missing, empty or malformed header, or only trusted hops)
+  is refused instead of being attributed to the ingress; addresses are compared in
+  canonical form (IPv6 notations, IPv4-mapped IPv6). `docs/how-to/reverse-proxy.md` defines
+  the deployment trust contract and documents nginx + nftables as an optional, tested
+  reference profile.
+
+### Migration
+- `TRUSTED_PROXIES` is now strict: only unset, empty, or comma-separated exact IP
+  addresses. `.env.example` previously mentioned CIDR ranges, but they never matched; such
+  values, hostnames, ports and empty entries (for example a trailing comma) now stop the
+  service instead of being ignored.
+- Behind a proxy, every request from a trusted address must carry `X-Forwarded-For` with
+  the client address. Local callers that reached the service from the proxy's own address
+  without the header now get `403 Client IP could not be determined`: route them through
+  the proxy or give them a source address that is not trusted (and keep that ingress
+  exclusive).
+- If an API key's IP allowlist contains a trusted proxy address, replace it with the real
+  client addresses.
+- `ApiKeyMiddleware::__construct(..., array $trustedProxies = [])` is unchanged; an entry
+  that is not an IP address now throws `InvalidArgumentException` instead of being kept.
+- No schema, dependency, HTTP contract or PHP requirement change (PHP 8.2+).
+
 ## [1.1.0] - 2026-05-17
 
 ### Added

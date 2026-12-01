@@ -265,7 +265,7 @@ Redis is used for **rate limiting**.
 | `REDIS_DB`                  | Redis database index                      |
 | `RATE_LIMIT_MAX_REQUESTS`   | Maximum requests allowed                  |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate limit window duration                |
-| `TRUSTED_PROXIES`           | Trusted proxy IPs (for `X-Forwarded-For`) |
+| `TRUSTED_PROXIES`           | Exact IPs of trusted ingress (for `X-Forwarded-For`); see [Client IP behind trusted ingress](docs/how-to/reverse-proxy.md) |
 
 Example:
 
