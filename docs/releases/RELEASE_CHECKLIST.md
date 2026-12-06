@@ -114,6 +114,18 @@ Normal contributor verification needs the full source clone, not the deployment 
 
 Historical record; do not re-qualify these versions on another commit.
 
+- **2.1.2**: tag `v2.1.2` (annotated tag object `cd264a9c0d746d1a4c6fc78cbab1ee13d19af3c0`) at
+  `9a723f06a8204da79a750228bbc32cc3f66b9468` (tree `beee4d47b9a7865ff419cfa7ae34d5a03da4ffc1`) on the
+  `2.x` maintenance branch, published 2026-12-06
+  ([Release](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). Security update to
+  email-delivery 1.4.0 and PHPMailer 7.4.1, plus CI maintenance (Node.js 24 actions, source/release
+  qualification split); no schema, HTTP, worker or configuration change from 2.1.1. Qualification
+  [run 47681492604](https://github.com/Maatify/channel-delivery/actions/runs/47681492604) and tag
+  [run 47682141217](https://github.com/Maatify/channel-delivery/actions/runs/47682141217): each 6/6 in
+  release mode, 105 files, archive SHA-256
+  `f7ab45285caab06c0cb03fb4545a73f22a216e41b8f36943f2a6bbfe3ba62169`. Packagist v2.1.2 dist and source
+  reference `9a723f06…`. Guides: [release notes](2.1.2.md), [upgrade](../upgrade/2.1.2.md);
+  qualification issue [#31](https://github.com/Maatify/channel-delivery/issues/31).
 - **2.1.1**: tag `v2.1.1` at `41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88` on the `2.x`
   maintenance branch, published 2026-12-01. Security patch for
   [GHSA-2w5m-m6w3-c3xm](https://github.com/Maatify/channel-delivery/security/advisories/GHSA-2w5m-m6w3-c3xm);
