@@ -124,7 +124,7 @@ Historical record; do not re-qualify these versions on another commit.
   [run 47682141217](https://github.com/Maatify/channel-delivery/actions/runs/47682141217): each 6/6 in
   release mode, 105 files, archive SHA-256
   `f7ab45285caab06c0cb03fb4545a73f22a216e41b8f36943f2a6bbfe3ba62169`. Packagist v2.1.2 dist and source
-  reference `9a723f06…`. Guides: [release notes](2.1.2.md), [upgrade](../upgrade/2.1.2.md);
+  reference `9a723f06a8204da79a750228bbc32cc3f66b9468`. Guides: [release notes](2.1.2.md), [upgrade](../upgrade/2.1.2.md);
   qualification issue [#31](https://github.com/Maatify/channel-delivery/issues/31).
 - **2.1.1**: tag `v2.1.1` at `41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88` on the `2.x`
   maintenance branch, published 2026-12-01. Security patch for

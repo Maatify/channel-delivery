@@ -185,8 +185,10 @@ composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-
 cd channel-delivery
 ```
 
-The artifact target documented by this source remains 2.1.1, which installs
-email-delivery 1.3.0 with PHPMailer 6.x and does not contain the 2.1.2 security update. Its exact pin:
+`composer create-project ... 2.1.1` installs the published [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) package, which locks
+email-delivery 1.3.0 with PHPMailer 6.x and does not contain the 2.1.2 security update; select it only
+deliberately. 2.1.1 remains the artifact target recorded in this README, while the lock of this source
+already uses email-delivery 1.4.0 and PHPMailer 7.4.1. Exact pin for 2.1.1:
 
 ```bash
 composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.1
