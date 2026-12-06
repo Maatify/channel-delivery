@@ -25,6 +25,8 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 **Publication snapshot at preparation (2026-12-01):** `2.1.1` is unpublished.
 The published baseline is [2.1.0](docs/releases/2.1.0.md). See the
 [2.1.1 release guide](docs/releases/2.1.1.md) and [upgrade guide](docs/upgrade/2.1.1.md).
+**Unreleased on `2.x` (not in v2.1.1):** email-delivery 1.4.0 with PHPMailer 7.4.1 (security update). v2.1.1
+installs email-delivery 1.3.0 with PHPMailer 6.x. See the [CHANGELOG](CHANGELOG.md#unreleased).
 Security support covers both 1.x and 2.x. [Security policy](SECURITY.md)
 
 ## Overview
@@ -45,7 +47,8 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 ---
 
 Atomic keyed acceptance and receipt lookup are available through the additive
-[v2 HTTP API](docs/api/email-atomic.md), using email-delivery 1.3.0.
+[v2 HTTP API](docs/api/email-atomic.md). The published v2.1.1 uses email-delivery 1.3.0;
+Unreleased `2.x` uses 1.4.0 with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
