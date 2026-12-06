@@ -244,7 +244,10 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
 
 
 def mutate_dependency(files, prefix, name, constraint, locked):
-    """Constraint: None keeps it, "" removes it. Locked: None keeps the locked version."""
+    """Constraint: None keeps it, "" removes it. The locked version is always explicit: a control
+    that inherited the real lock would change meaning whenever composer.lock is updated in range."""
+    if locked is None:
+        raise ValueError("A dependency control must set its own synthetic lock")
     if constraint is not None:
         manifest = json.loads(files[prefix + "composer.json"])
         if constraint:
@@ -252,12 +255,11 @@ def mutate_dependency(files, prefix, name, constraint, locked):
         else:
             manifest["require"].pop(name, None)
         files[prefix + "composer.json"] = json.dumps(manifest).encode()
-    if locked is not None:
-        lock = json.loads(files[prefix + "composer.lock"])
-        for entry in lock["packages"]:
-            if entry["name"] == name:
-                entry["version"] = locked
-        files[prefix + "composer.lock"] = json.dumps(lock).encode()
+    lock = json.loads(files[prefix + "composer.lock"])
+    for entry in lock["packages"]:
+        if entry["name"] == name:
+            entry["version"] = locked
+    files[prefix + "composer.lock"] = json.dumps(lock).encode()
 
 
 def negative_controls(archive, target, package="maatify/channel-delivery"):
@@ -270,31 +272,35 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
     identity_target = target or (documented.group(1) if documented else None)
     cases = ["missing-readme", "secret-env", "git-pointer", "stale-identity"]
     # Dependency controls: (package, constraint, locked version, expected reason), applied by
-    # mutate_dependency(). Each must be refused by the check its reason names, not by another one.
+    # mutate_dependency(). Each control sets its own synthetic lock, so neither its outcome nor its
+    # expected message depends on the version the real composer.lock happens to hold (a routine
+    # in-range bump must not change the self-test). The constraint is None to keep the real one
+    # and "" to remove it. Each must be refused by the check its reason names, not by another one.
     lock_out = "is outside the approved range"
+    ED, PM = "maatify/email-delivery", "phpmailer/phpmailer"
     dependency_variants = {
-        "stale-email-engine-lock": ("maatify/email-delivery", None, "v1.3.0", "Locked maatify/email-delivery v1.3.0 " + lock_out),
-        "email-engine-constraint-below-floor": ("maatify/email-delivery", "^1.3", None, "maatify/email-delivery constraint ^1.3 " + lock_out),
-        "email-engine-next-major-lock": ("maatify/email-delivery", None, "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
-        "email-engine-not-required": ("maatify/email-delivery", "", None, "Expected one caret constraint for maatify/email-delivery"),
-        "email-engine-next-major": ("maatify/email-delivery", "^2.0", "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
-        "email-engine-next-major-constraint": ("maatify/email-delivery", "^2.0", None, "maatify/email-delivery constraint ^2.0 " + lock_out),
-        "email-engine-lock-below-constraint": ("maatify/email-delivery", "^1.5", None, "Locked maatify/email-delivery v1.4.0 does not satisfy ^1.5"),
-        "vulnerable-phpmailer-lock": ("phpmailer/phpmailer", None, "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
-        "phpmailer-lock-below-floor": ("phpmailer/phpmailer", None, "v7.4.0", "Locked phpmailer/phpmailer v7.4.0 " + lock_out),
-        "phpmailer-next-major-lock": ("phpmailer/phpmailer", None, "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
-        "vulnerable-direct-phpmailer-constraint": ("phpmailer/phpmailer", "^6.9", None, "phpmailer/phpmailer constraint ^6.9 " + lock_out),
-        "vulnerable-direct-phpmailer-and-lock": ("phpmailer/phpmailer", "^6.9", "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
-        "direct-phpmailer-below-floor": ("phpmailer/phpmailer", "^7.4.0", None, "phpmailer/phpmailer constraint ^7.4.0 " + lock_out),
-        "direct-phpmailer-next-major": ("phpmailer/phpmailer", "^8.0", "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
-        "direct-phpmailer-next-major-constraint": ("phpmailer/phpmailer", "^8.0", None, "phpmailer/phpmailer constraint ^8.0 " + lock_out),
-        "phpmailer-non-caret-constraint": ("phpmailer/phpmailer", "*", None, "Expected one caret constraint for phpmailer/phpmailer"),
+        "stale-email-engine-lock": (ED, "^1.4", "v1.3.0", "Locked maatify/email-delivery v1.3.0 " + lock_out),
+        "email-engine-constraint-below-floor": (ED, "^1.3", "v1.4.0", "maatify/email-delivery constraint ^1.3 " + lock_out),
+        "email-engine-next-major-lock": (ED, "^1.4", "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
+        "email-engine-not-required": (ED, "", "v1.4.0", "Expected one caret constraint for maatify/email-delivery"),
+        "email-engine-next-major": (ED, "^2.0", "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
+        "email-engine-next-major-constraint": (ED, "^2.0", "v1.4.0", "maatify/email-delivery constraint ^2.0 " + lock_out),
+        "email-engine-lock-below-constraint": (ED, "^1.5", "v1.4.0", "Locked maatify/email-delivery v1.4.0 does not satisfy ^1.5"),
+        "vulnerable-phpmailer-lock": (PM, "", "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
+        "phpmailer-lock-below-floor": (PM, "", "v7.4.0", "Locked phpmailer/phpmailer v7.4.0 " + lock_out),
+        "phpmailer-next-major-lock": (PM, "", "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
+        "vulnerable-direct-phpmailer-constraint": (PM, "^6.9", "v7.4.1", "phpmailer/phpmailer constraint ^6.9 " + lock_out),
+        "vulnerable-direct-phpmailer-and-lock": (PM, "^6.9", "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
+        "direct-phpmailer-below-floor": (PM, "^7.4.0", "v7.4.1", "phpmailer/phpmailer constraint ^7.4.0 " + lock_out),
+        "direct-phpmailer-next-major": (PM, "^8.0", "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
+        "direct-phpmailer-next-major-constraint": (PM, "^8.0", "v7.4.1", "phpmailer/phpmailer constraint ^8.0 " + lock_out),
+        "phpmailer-non-caret-constraint": (PM, "*", "v7.4.1", "Expected one caret constraint for phpmailer/phpmailer"),
     }
     cases.extend(dependency_variants)
     # Positive dependency controls: the same mutation mechanism must still accept these.
     accepted_dependency_variants = {
-        "direct-phpmailer-at-floor": ("phpmailer/phpmailer", "^7.4.1", "v7.4.1"),
-        "email-engine-later-minor": ("maatify/email-delivery", "^1.4", "v1.5.0"),
+        "direct-phpmailer-at-floor": (PM, "^7.4.1", "v7.4.1"),
+        "email-engine-later-minor": (ED, "^1.4", "v1.5.0"),
     }
     unreleased_variants = {
         "unreleased-entry": b"- Fixture-only unallocated change.\n",
