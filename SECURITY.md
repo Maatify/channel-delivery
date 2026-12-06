@@ -16,12 +16,16 @@ The owner approved continued 1.x security support and 2.x support from 2.0.0
 publication. See the
 [published release](https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0)
 and [release history](https://github.com/Maatify/channel-delivery/releases).
-The immutable 2.0.0 artifact retains its dated preparation snapshot. This
-default-branch policy records the current support state.
+The immutable 2.0.0 artifact retains its dated preparation snapshot. On this
+maintenance branch, this file is a snapshot of the support policy at preparation
+of 2.1.2 (2026-12-06); the live policy is the one on the `main` branch.
 
-This source targets 2.1.2 (an unpublished candidate; the latest published release is 2.1.1) and requires PHP 8.4 or later within PHP 8. Published
-artifacts follow their own manifests, including the published 2.0.0 baseline.
-See the [2.1.2 target guide](docs/releases/2.1.2.md) and the
+The latest published stable releases per supported major line are 1.1.1 (1.x)
+and 2.1.1 (2.x). Neither contains the dependency security update prepared for
+2.1.2. This source targets 2.1.2 and requires PHP 8.4 or later within PHP 8.
+Published artifacts follow their own manifests, including the published 2.0.0
+baseline. See the [2.1.2 upgrade guide](docs/upgrade/2.1.2.md), the
+[2.1.2 release notes](docs/releases/2.1.2.md) and the
 [2.0.0 upgrade notes](docs/upgrade/2.0.0.md).
 
 ## Reporting a vulnerability

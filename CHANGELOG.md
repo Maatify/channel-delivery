@@ -15,7 +15,7 @@ All notable changes to this project will be documented in this file.
   so 7.4.1 is the floor. The service never uses PHPMailer classes itself, so the
   direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
   only through email-delivery, which enforces the floor. Queue schemas, worker
-  behavior and the HTTP API are unchanged. Not part of the published v2.1.1.
+  behavior and the HTTP API are unchanged. Not part of v2.1.1.
 
 ### Changed
 
@@ -26,7 +26,9 @@ All notable changes to this project will be documented in this file.
 
 ### Migration
 
-- An application that pins PHPMailer 6.x next to this project cannot install it. See the
+- A PHPMailer 6.x requirement in the same Composer dependency graph as this service (its own
+  `composer.json` and `vendor` directory) cannot be resolved with it. An independent application
+  with its own Composer root is not affected, even on the same host. See the
   [2.1.2 upgrade guide](docs/upgrade/2.1.2.md).
 
 ## [2.1.1]
@@ -151,7 +153,7 @@ Published as [v2.0.0](https://github.com/Maatify/channel-delivery/releases/tag/v
 - Redis sliding window rate limiter.
 - API key generation and IP whitelisting.
 
-[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.1.1...2.x
 [2.0.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0
 [1.1.0]: https://github.com/Maatify/channel-delivery/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Maatify/channel-delivery/releases/tag/v1.0.1
