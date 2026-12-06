@@ -10,11 +10,13 @@
 - [Synthetic](docs/api/email-synthetic.md): inert recording, retention and consumer timing boundary.
 - [Examples](examples/README.md): runnable trusted-client examples and shared decoy payload.
 - [Configuration](docs/reference/configuration.md): actual environment reads and operator CLI.
+- [Upgrade to 2.1.2 (candidate, unpublished)](docs/upgrade/2.1.2.md): PHPMailer 7.4.1 lock, cache clear.
 - [Upgrade to 2.1.1](docs/upgrade/2.1.1.md): strict TRUSTED_PROXIES, trusted-ingress contract and cache clear.
 - [Upgrade to 2.1.0 (historical)](docs/upgrade/2.1.0.md): processing lease, schema checks and worker rollout.
 
 ## Release and community
-- [Latest Stable 2.1.1](docs/releases/2.1.1.md): security patch for client-IP derivation behind trusted ingress.
+- [2.1.2 candidate (unpublished)](docs/releases/2.1.2.md): email-delivery 1.4.0 / PHPMailer 7.4.1 security update.
+- [Latest published 2.1.1](docs/releases/2.1.1.md): security patch for client-IP derivation behind trusted ingress.
 - [Published 2.1.0](docs/releases/2.1.0.md): publication, compatibility and upgrade guidance.
 - [Published 2.0.0](docs/releases/2.0.0.md): published-source evidence, compatibility and curated notes.
 - [Qualification checklist](docs/releases/RELEASE_CHECKLIST.md): exact-SHA gates, archive verification and post-publication reconciliation.
