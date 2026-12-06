@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.1.2]
+
 ### Security
 
 - Require `maatify/email-delivery` `^1.4` (lock 1.4.0), which requires
@@ -14,6 +16,18 @@ All notable changes to this project will be documented in this file.
   direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
   only through email-delivery, which enforces the floor. Queue schemas, worker
   behavior and the HTTP API are unchanged. Not part of the published v2.1.1.
+
+### Changed
+
+- GitHub Actions `checkout` (v7) and `cache` (v6) use Node.js 24.
+- Artifact qualification separates source qualification (every run, Unreleased allowed)
+  from release qualification (version tag or explicit `release_target`), and the
+  release checker enforces the approved email-delivery and PHPMailer ranges.
+
+### Migration
+
+- An application that pins PHPMailer 6.x next to this project cannot install it. See the
+  [2.1.2 upgrade guide](docs/upgrade/2.1.2.md).
 
 ## [2.1.1]
 

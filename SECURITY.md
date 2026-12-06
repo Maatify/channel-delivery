@@ -19,9 +19,9 @@ and [release history](https://github.com/Maatify/channel-delivery/releases).
 The immutable 2.0.0 artifact retains its dated preparation snapshot. This
 default-branch policy records the current support state.
 
-This source targets 2.1.1 and requires PHP 8.4 or later within PHP 8. Published
+This source targets 2.1.2 (an unpublished candidate; the latest published release is 2.1.1) and requires PHP 8.4 or later within PHP 8. Published
 artifacts follow their own manifests, including the published 2.0.0 baseline.
-See the [2.1.1 target guide](docs/releases/2.1.1.md) and the
+See the [2.1.2 target guide](docs/releases/2.1.2.md) and the
 [2.0.0 upgrade notes](docs/upgrade/2.0.0.md).
 
 ## Reporting a vulnerability

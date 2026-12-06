@@ -20,15 +20,19 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 ---
 
-**Artifact target: `2.1.1`** — project release identity; HTTP API versioning is separate.
+**Artifact target: `2.1.2`** — project release identity; HTTP API versioning is separate.
 
-**Latest Stable: [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1)**, published on
+**Latest published stable: [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1)**, published on
 2026-12-01 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
-See the [release guide](docs/releases/2.1.1.md) and [upgrade guide](docs/upgrade/2.1.1.md).
-See the tagged README for the historical
-[Publication snapshot at preparation (2026-12-01)](https://github.com/Maatify/channel-delivery/blob/41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88/README.md#maatify-channel-delivery).
-**Unreleased on `2.x` (not in v2.1.1):** email-delivery 1.4.0 with PHPMailer 7.4.1 (security update). v2.1.1
-installs email-delivery 1.3.0 with PHPMailer 6.x. See the [CHANGELOG](CHANGELOG.md#unreleased).
+It installs email-delivery 1.3.0 with PHPMailer 6.x.
+
+**Publication snapshot at preparation (2026-12-06):** `2.1.2` is unpublished.
+The published baseline is [2.1.1](docs/releases/2.1.1.md). See the
+[2.1.2 release guide](docs/releases/2.1.2.md) and [upgrade guide](docs/upgrade/2.1.2.md).
+The 2.1.2 candidate carries the email-delivery 1.4.0 / PHPMailer 7.4.1 security update
+(see the [CHANGELOG](CHANGELOG.md#212)); v2.1.1 does not. Until 2.1.2 is published, use
+the v2.1.1 guides for the installed release. See the tagged v2.1.1 README for its historical
+[publication snapshot at preparation (2026-12-01)](https://github.com/Maatify/channel-delivery/blob/41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88/README.md#maatify-channel-delivery).
 Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x. [Security policy](SECURITY.md)
 
 ## Overview
@@ -50,7 +54,7 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 
 Atomic keyed acceptance and receipt lookup are available through the additive
 [v2 HTTP API](docs/api/email-atomic.md). The published v2.1.1 uses email-delivery 1.3.0;
-Unreleased `2.x` uses 1.4.0 with the same HTTP contract.
+the 2.1.2 candidate (unpublished) uses 1.4.0 with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -185,7 +189,12 @@ cd channel-delivery
 ```
 
 v2.1.1 installs email-delivery 1.3.0 with PHPMailer 6.x. The email-delivery 1.4.0 / PHPMailer 7.4.1
-security update is Unreleased on `2.x`; it is not part of v2.1.1 and is not installed by this command.
+security update is in the unpublished 2.1.2 candidate; it is not part of v2.1.1 and is not installed by
+this command. Once 2.1.2 is published, select it explicitly with:
+
+```bash
+composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.2
+```
 
 For source review or contribution, use a reviewed checkout:
 
@@ -376,6 +385,7 @@ those paths to [the monitor](docs/how-to/run-worker.md#monitor-queue-stalls).
 
 * [Documentation Index](docs/index.md)
 * [Usage Guide](docs/guides/USAGE_GUIDE.md)
+* [2.1.2 Upgrade Guide (candidate, unpublished)](docs/upgrade/2.1.2.md)
 * [2.1.1 Upgrade Guide](docs/upgrade/2.1.1.md)
 * [2.1.0 Upgrade Guide (historical)](docs/upgrade/2.1.0.md)
 * [Client IP behind trusted ingress](docs/how-to/reverse-proxy.md)
