@@ -88,7 +88,7 @@ stable across retries. Keep key material out of source, logs and public examples
 | MAIL_ENCRYPTION | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values reject SMTP initialization. |
 | MAIL_TIMEOUT | SMTP connection and stream timeout in seconds. Default 10. Use observed batch times for the lease and heartbeat. |
 | MAIL_DEBUG_LEVEL |SMTP diagnostic level; default0. `MAIL_DEBUG` is not read by the DI definition |
-| MAIL_HOSTNAME | Optional. The name the SMTP client gives itself: the domain of each generated `Message-ID` and the `EHLO`/`HELO` name. Unset or empty keeps PHPMailer's own choice (`SERVER_NAME` or, in the worker, the machine's own name), exactly as before; it is never derived from `MAIL_FROM_ADDRESS`. A value must be a fully qualified domain name of at least two labels, for example `mailer.example.com`; it is stored in lower case, and a Unicode name needs `ext-intl` (otherwise give the ASCII/punycode form). A single label, an IP address, a trailing dot or whitespace rejects SMTP initialization. See [SMTP host identity](#smtp-host-identity). |
+| MAIL_HOSTNAME | **Unreleased (main, not in v2.1.1; v2.1.1 ignores it).** Optional. The name the SMTP client gives itself: the domain of each generated `Message-ID` and the `EHLO`/`HELO` name. Unset or empty keeps PHPMailer's own choice (`SERVER_NAME` or, in the worker, the machine's own name), exactly as before; it is never derived from `MAIL_FROM_ADDRESS`. A value must be a fully qualified domain name of at least two labels, for example `mailer.example.com`; it is stored in lower case, and a Unicode name needs `ext-intl` (otherwise give the ASCII/punycode form). A single label, an IP address, a trailing dot or whitespace rejects SMTP initialization. See [SMTP host identity](#smtp-host-identity). |
 | LOG_PATH |Logger output base path; configure an absolute, writable, nonpublic directory |
 | LOG_RETENTION_DAYS |Read by the logger library's LogCleaner; this service does not schedule that cleanup |
 
@@ -99,6 +99,9 @@ and application debug disabled for deployment. Worker errors may include upstrea
 exception details in logs; access/redaction/retention are operator responsibilities.
 
 ### SMTP host identity
+
+*Unreleased (main, not in v2.1.1).* The published v2.1.1 does not read `MAIL_HOSTNAME`; setting it
+there has no effect. It needs a build of `main` (email-delivery 1.4.0, PHPMailer 7.4.1) or a later release.
 
 Leaving `MAIL_HOSTNAME` unset is the default and changes nothing. Without it, the
 machine's own name can appear in the `Message-ID` of every message and in `EHLO`.

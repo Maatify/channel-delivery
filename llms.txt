@@ -11,7 +11,7 @@
 - [Examples](examples/README.md): runnable trusted-client examples and shared decoy payload.
 - [Configuration](docs/reference/configuration.md): actual environment reads and operator CLI.
 - [Upgrade to 2.1.1](docs/upgrade/2.1.1.md): strict TRUSTED_PROXIES, trusted-ingress contract and cache clear.
-- [Upgrade to 2.1.0](docs/upgrade/2.1.0.md): processing lease, schema checks and worker rollout.
+- [Upgrade to 2.1.0 (historical)](docs/upgrade/2.1.0.md): processing lease, schema checks and worker rollout.
 
 ## Release and community
 - [Latest Stable 2.1.1](docs/releases/2.1.1.md): security patch for client-IP derivation behind trusted ingress.
