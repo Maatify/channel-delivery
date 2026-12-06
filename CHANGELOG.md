@@ -4,17 +4,6 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Security
-
-- Require `maatify/email-delivery` `^1.4` (lock 1.4.0), which requires
-  PHPMailer `^7.4.1` (lock 7.4.1). Eight upstream PHPMailer advisories are fixed
-  only in 7.4.x; there is no 6.x release with those fixes, so the PHPMailer 6.x
-  line (`^6.9`, lock 6.12.0) is no longer installable. The 7.4.0 tag was moved,
-  so 7.4.1 is the floor. The service never uses PHPMailer classes itself, so the
-  direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
-  only through email-delivery, which enforces the floor. Queue schemas, worker
-  behavior and the HTTP API are unchanged.
-
 ### Added
 
 - Optional `MAIL_HOSTNAME`: the SMTP host identity used as the `Message-ID`
@@ -43,7 +32,36 @@ All notable changes to this project will be documented in this file.
   its allocation and an Unreleased section with no content, and an existing tag
   must point at the qualified commit; a tag that cannot be verified, including a
   malformed tag reference, fails the check (Git 2.43+ required). The release checklist is now target-generic, with published releases
-  kept as history.
+  kept as history. The 2.x maintenance branch shipped a backport of this split in [2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2).
+
+## [2.1.2] - 2026-12-06
+
+Published as [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (from the 2.x maintenance branch).
+
+### Security
+
+- Require `maatify/email-delivery` `^1.4` (lock 1.4.0), which requires
+  PHPMailer `^7.4.1` (lock 7.4.1). Eight upstream PHPMailer advisories are fixed
+  only in 7.4.x; there is no 6.x release with those fixes, so the PHPMailer 6.x
+  line (`^6.9`, lock 6.12.0) is no longer installable. The 7.4.0 tag was moved,
+  so 7.4.1 is the floor. The service never uses PHPMailer classes itself, so the
+  direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
+  only through email-delivery, which enforces the floor. Queue schemas, worker
+  behavior and the HTTP API are unchanged. Not part of v2.1.1.
+
+### Changed
+
+- GitHub Actions `checkout` (v7) and `cache` (v6) use Node.js 24.
+- Artifact qualification separates source qualification (every run, Unreleased allowed)
+  from release qualification (version tag or explicit `release_target`), and the
+  release checker enforces the approved email-delivery and PHPMailer ranges.
+
+### Migration
+
+- A PHPMailer 6.x requirement in the same Composer dependency graph as this service (its own
+  `composer.json` and `vendor` directory) cannot be resolved with it. An independent application
+  with its own Composer root is not affected, even on the same host. See the
+  [2.1.2 upgrade guide](docs/upgrade/2.1.2.md).
 
 ## [2.1.1] - 2026-12-01
 
@@ -222,7 +240,9 @@ Security advisory: [GHSA-2w5m-m6w3-c3xm](https://github.com/Maatify/channel-deli
 - Redis sliding window rate limiter.
 - API key generation and IP whitelisting.
 
-[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2
+[2.1.1]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1
 [2.1.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0
 [2.0.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0
 [1.1.0]: https://github.com/Maatify/channel-delivery/releases/tag/v1.1.0

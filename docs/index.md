@@ -17,11 +17,11 @@ Email is implemented; Telegram, SMS and Push remain planned.
 - [Atomic schema/binding rollout and recovery](how-to/atomic-email-rollout.md).
 - [Synthetic schema, retention and bounded maintenance](how-to/synthetic-email-operations.md).
 - [Client IP behind trusted ingress](how-to/reverse-proxy.md): trust contract and an optional reference profile.
-- [Upgrade to project 2.1.1](upgrade/2.1.1.md), [historical 2.1.0 upgrade](upgrade/2.1.0.md) and [historical 2.0.0 upgrade](upgrade/2.0.0.md).
+- [Upgrade to project 2.1.2](upgrade/2.1.2.md), [upgrade to 2.1.1](upgrade/2.1.1.md), [historical 2.1.0 upgrade](upgrade/2.1.0.md) and [historical 2.0.0 upgrade](upgrade/2.0.0.md).
 
 ## Release and community
 
-- [Latest Stable 2.1.1](releases/2.1.1.md), [historical 2.1.0 release](releases/2.1.0.md), [historical 2.0.0 release](releases/2.0.0.md), [qualification/publication checklist](releases/RELEASE_CHECKLIST.md), [changelog](../CHANGELOG.md).
+- [Latest Stable 2.1.2](releases/2.1.2.md), [2.1.1](releases/2.1.1.md), [historical 2.1.0 release](releases/2.1.0.md), [historical 2.0.0 release](releases/2.0.0.md), [qualification/publication checklist](releases/RELEASE_CHECKLIST.md), [changelog](../CHANGELOG.md).
 - [Security policy](../SECURITY.md), [security mechanisms and limits](../SECURITY_AUDIT.md).
 - [Contributing](../CONTRIBUTING.md), [code of conduct](../CODE_OF_CONDUCT.md), [MIT license](../LICENSE).
 - [Service ADRs](adr/001-atomic-email-http.md) document design; [synthetic ADR](adr/002-synthetic-email-http.md) adds the no-send path.
