@@ -36,6 +36,40 @@ REQUIRED = {
 FORBIDDEN = ("tests/", ".github/", "vendor/", "var/", "storage/", "logs/", ".git/")
 
 
+# Dependency identity read from the shipped composer.json and composer.lock, so a dependency
+# bump needs no edit here. Each floor is the lowest version this project accepts: email-delivery
+# 1.4.0, which requires PHPMailer 7.4.1, the first usable release with the upstream security
+# fixes. A direct requirement must be one caret constraint at or above its floor that the lock
+# satisfies. PHPMailer is reached only through email-delivery; the lock must still hold a
+# release at or above its floor, and a direct constraint, if one is added, is checked as well.
+DIRECT_FLOORS = {"maatify/email-delivery": (1, 4, 0)}
+LOCKED_FLOORS = {"phpmailer/phpmailer": (7, 4, 1)}
+
+
+def parse_version(text):
+    match = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.(\d+))?", text or "")
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(2)), int(match.group(3) or 0)
+
+
+def verify_locked_requirement(name, constraint, locked, floor, direct):
+    """The locked stable version is at or above the floor within the floor's major version and,
+    for a direct requirement, satisfies one caret constraint that is itself at or above the floor."""
+    if constraint is None and not direct:
+        lowest = floor
+    else:
+        lowest = parse_version(constraint[1:]) if isinstance(constraint, str) and constraint.startswith("^") else None
+        if lowest is None:
+            raise ValueError(f"Expected one caret constraint for {name} in composer.json")
+        if lowest < floor:
+            raise ValueError(f"{name} constraint {constraint} is below the supported floor " + ".".join(map(str, floor)))
+    version = parse_version(locked)
+    # Caret semantics for a major version of 1 or more: same major, at or above the lowest.
+    if version is None or version[0] != lowest[0] or version < lowest:
+        raise ValueError(f"Locked {name} {locked} does not satisfy " + (constraint or "^" + ".".join(map(str, floor))))
+
+
 def unreleased_content(changelog):
     """Text between the Unreleased heading and the next version heading (or the end)."""
     match = re.search(r"^## \[Unreleased\][ \t]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
@@ -134,13 +168,14 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
     lock = json.loads(files["composer.lock"])
     if manifest.get("name") != package or manifest.get("type") != "project" or manifest.get("license") != "MIT":
         raise ValueError("Composer identity/type/license mismatch")
-    if manifest["require"].get("php") != "^8.4" or "ext-pdo_mysql" not in manifest["require"] or manifest["require"].get("maatify/email-delivery") != "^1.3":
+    if manifest["require"].get("php") != "^8.4" or "ext-pdo_mysql" not in manifest["require"]:
         raise ValueError("Runtime prerequisites mismatch")
     if "MIT License" not in files["LICENSE"].decode():
         raise ValueError("Repository license mismatch")
     packages = {p["name"]: p["version"] for p in lock["packages"]}
-    if packages.get("maatify/email-delivery") not in ("1.3.0", "v1.3.0"):
-        raise ValueError("Unexpected email engine in qualified project lock")
+    for floors, direct in ((DIRECT_FLOORS, True), (LOCKED_FLOORS, False)):
+        for name, floor in floors.items():
+            verify_locked_requirement(name, manifest["require"].get(name), packages.get(name), floor, direct)
     readme = files["README.md"].decode()
     identity = f"Artifact target: `{target_or_documented}`" if upstream else f"Artifact identity: `{package}`"
     if identity not in readme or "Publication snapshot at preparation" not in readme:
@@ -208,6 +243,18 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
     documented = re.search(r"Artifact target: `(\d+\.\d+\.\d+)`", original[readme].decode())
     identity_target = target or (documented.group(1) if documented else None)
     cases = ["missing-readme", "secret-env", "git-pointer", "stale-identity"]
+    # Dependency controls: (package, constraint: None keeps it and "" removes it, locked version or None to keep).
+    dependency_variants = {
+        "stale-email-engine-lock": ("maatify/email-delivery", None, "v1.3.0"),
+        "email-engine-constraint-below-floor": ("maatify/email-delivery", "^1.3", "v1.3.0"),
+        "email-engine-next-major-lock": ("maatify/email-delivery", None, "v2.0.0"),
+        "email-engine-not-required": ("maatify/email-delivery", "", None),
+        "vulnerable-phpmailer-lock": ("phpmailer/phpmailer", None, "v6.12.0"),
+        "phpmailer-lock-below-floor": ("phpmailer/phpmailer", None, "v7.4.0"),
+        "vulnerable-direct-phpmailer-constraint": ("phpmailer/phpmailer", "^6.9", None),
+        "phpmailer-non-caret-constraint": ("phpmailer/phpmailer", "*", None),
+    }
+    cases.extend(dependency_variants)
     unreleased_variants = {
         "unreleased-entry": b"- Fixture-only unallocated change.\n",
         "unreleased-numbered": b"1. Fixture-only unallocated change.\n",
@@ -225,6 +272,21 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                 changed[prefix + ".env"] = b"fixture only\n"
             elif case == "git-pointer":
                 changed[prefix + ".git"] = b"gitdir: /fixture-only\n"
+            elif case in dependency_variants:
+                name, constraint, locked = dependency_variants[case]
+                if constraint is not None:
+                    manifest = json.loads(changed[prefix + "composer.json"])
+                    if constraint:
+                        manifest["require"][name] = constraint
+                    else:
+                        manifest["require"].pop(name, None)
+                    changed[prefix + "composer.json"] = json.dumps(manifest).encode()
+                if locked is not None:
+                    lock = json.loads(changed[prefix + "composer.lock"])
+                    for entry in lock["packages"]:
+                        if entry["name"] == name:
+                            entry["version"] = locked
+                    changed[prefix + "composer.lock"] = json.dumps(lock).encode()
             elif case in unreleased_variants:
                 changelog = prefix + "CHANGELOG.md"
                 changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n" + unreleased_variants[case], 1)

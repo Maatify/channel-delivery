@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- Require `maatify/email-delivery` `^1.4` (lock 1.4.0), which requires
+  PHPMailer `^7.4.1` (lock 7.4.1). Eight upstream PHPMailer advisories are fixed
+  only in 7.4.x; there is no 6.x release with those fixes, so the PHPMailer 6.x
+  line (`^6.9`, lock 6.12.0) is no longer installable. The 7.4.0 tag was moved,
+  so 7.4.1 is the floor. The service never uses PHPMailer classes itself, so the
+  direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
+  only through email-delivery, which enforces the floor. Queue schemas, worker
+  behavior and the HTTP API are unchanged.
+
+### Added
+
+- Optional `MAIL_HOSTNAME`: the SMTP host identity used as the `Message-ID`
+  domain and the `EHLO`/`HELO` name. Unset or empty keeps PHPMailer's own choice
+  exactly as before; it has no default and is never derived from the sender
+  address. An invalid value (not a fully qualified domain name of at least two
+  labels) fails SMTP initialization with an `InvalidArgumentException` naming
+  `MAIL_HOSTNAME`. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity).
+
 ### Changed
 
 - Missing required SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,

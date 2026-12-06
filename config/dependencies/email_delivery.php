@@ -36,23 +36,35 @@ return [
     // ── SMTP Config ───────────────────────────────────────────
     // MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS and MAIL_FROM_NAME
     // are required (docs/reference/configuration.md); a missing one fails when SMTP is resolved.
+    // MAIL_HOSTNAME is opt-in: unset or empty passes null and keeps PHPMailer's own naming. It is
+    // never derived from the sender address and has no default (docs/reference/configuration.md#smtp-host-identity).
     EmailTransportConfigDTO::class   => factory(function (): EmailTransportConfigDTO {
         $encryption = $_ENV['MAIL_ENCRYPTION'] ?? null;
         if (!in_array($encryption, ['tls', 'ssl', '', null], true)) {
             throw new InvalidArgumentException('MAIL_ENCRYPTION must be tls, ssl or empty.');
         }
 
-        return new EmailTransportConfigDTO(
-            host          : Environment::required($_ENV, 'MAIL_HOST'),
-            port          : (int) Environment::required($_ENV, 'MAIL_PORT'),
-            username      : Environment::required($_ENV, 'MAIL_USERNAME'),
-            password      : Environment::required($_ENV, 'MAIL_PASSWORD'),
-            fromAddress   : Environment::required($_ENV, 'MAIL_FROM_ADDRESS'),
-            fromName      : Environment::required($_ENV, 'MAIL_FROM_NAME'),
-            encryption    : $encryption,
-            timeoutSeconds: Environment::int($_ENV, 'MAIL_TIMEOUT', 10),
-            debugLevel    : Environment::int($_ENV, 'MAIL_DEBUG_LEVEL'),
-        );
+        $hostname = Environment::string($_ENV, 'MAIL_HOSTNAME');
+        $hostname = $hostname === '' ? null : $hostname;
+
+        $settings = [
+            'host'           => Environment::required($_ENV, 'MAIL_HOST'),
+            'port'           => (int) Environment::required($_ENV, 'MAIL_PORT'),
+            'username'       => Environment::required($_ENV, 'MAIL_USERNAME'),
+            'password'       => Environment::required($_ENV, 'MAIL_PASSWORD'),
+            'fromAddress'    => Environment::required($_ENV, 'MAIL_FROM_ADDRESS'),
+            'fromName'       => Environment::required($_ENV, 'MAIL_FROM_NAME'),
+            'encryption'     => $encryption,
+            'timeoutSeconds' => Environment::int($_ENV, 'MAIL_TIMEOUT', 10),
+            'debugLevel'     => Environment::int($_ENV, 'MAIL_DEBUG_LEVEL'),
+        ];
+
+        try {
+            return new EmailTransportConfigDTO(...$settings, hostname: $hostname);
+        } catch (InvalidArgumentException $invalid) {
+            // Only the hostname is validated by the constructor; its message never contains the value.
+            throw new InvalidArgumentException('MAIL_HOSTNAME is invalid: ' . $invalid->getMessage(), 0, $invalid);
+        }
     }),
 
     // ── Transport ─────────────────────────────────────────────
