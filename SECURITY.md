@@ -17,12 +17,13 @@ publication. See the
 [published release](https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0)
 and [release history](https://github.com/Maatify/channel-delivery/releases).
 The immutable 2.0.0 artifact retains its dated preparation snapshot. On this
-maintenance branch, this file is a snapshot of the support policy at preparation
+maintenance branch, this file is a snapshot of the support policy after publication
 of 2.1.2 (2026-12-06); the live policy is the one on the `main` branch.
 
-The latest published stable releases per supported major line are 1.1.1 (1.x)
-and 2.1.1 (2.x). Neither contains the dependency security update prepared for
-2.1.2. This source targets 2.1.2 and requires PHP 8.4 or later within PHP 8.
+The latest published stable releases per supported major line are [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) (1.x)
+and [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (2.x). v2.1.2
+contains the email-delivery 1.4.0 / PHPMailer 7.4.1 dependency security update; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) and v1.1.1 do
+not. This source targets 2.1.2 and requires PHP 8.4 or later within PHP 8.
 Published artifacts follow their own manifests, including the published 2.0.0
 baseline. See the [2.1.2 upgrade guide](docs/upgrade/2.1.2.md), the
 [2.1.2 release notes](docs/releases/2.1.2.md) and the
