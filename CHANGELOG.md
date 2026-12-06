@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- Require `maatify/email-delivery` `^1.4` (lock 1.4.0), which requires
+  PHPMailer `^7.4.1` (lock 7.4.1). Eight upstream PHPMailer advisories are fixed
+  only in 7.4.x; there is no 6.x release with those fixes, so the PHPMailer 6.x
+  line (`^6.9`, lock 6.12.0) is no longer installable. The 7.4.0 tag was moved,
+  so 7.4.1 is the floor. The service never uses PHPMailer classes itself, so the
+  direct `phpmailer/phpmailer` requirement is removed. PHPMailer is now reached
+  only through email-delivery, which enforces the floor. Queue schemas, worker
+  behavior and the HTTP API are unchanged. Not part of the published v2.1.1.
+
 ## [2.1.1]
 
 ### Security
