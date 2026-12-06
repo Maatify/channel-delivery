@@ -10,8 +10,10 @@ For an embedded PHP email engine, use [maatify/email-delivery](https://github.co
 The service requires PHP 8.4 or later, PDO MySQL, the extensions in
 `composer.json`, InnoDB, Redis for request counting and SMTP for real delivery.
 The source CI matrix includes PHP 8.4 and 8.5, MySQL 9.2 and MariaDB 11.4.
-Remote HTTP clients use their own runtime. See the [2.1.0 release guide](../releases/2.1.0.md)
-and the [historical 2.0.0 release](../releases/2.0.0.md).
+Remote HTTP clients use their own runtime. See the [2.1.2 release guide](../releases/2.1.2.md)
+and [upgrade guide](../upgrade/2.1.2.md) (latest stable release), then the
+[2.1.1](../releases/2.1.1.md), [historical 2.1.0](../releases/2.1.0.md) and
+[historical 2.0.0](../releases/2.0.0.md) release guides. This source carries unpublished changes beyond 2.1.2.
 
 ## First service setup
 
@@ -118,6 +120,7 @@ operation it selected. No consumer/account flow is changed by installing this se
 ## Development, upgrades and archive layout
 
 Use a source clone for [development/tests](../../CONTRIBUTING.md); production archives
-omit test/CI tooling excluded by .gitattributes. [Upgrade to 2.1.0](../upgrade/2.1.0.md)
-covers PHP, migration order, retained receipts/keys and cache handling. Historical
+omit test/CI tooling excluded by .gitattributes. [Upgrade to 2.1.2](../upgrade/2.1.2.md)
+covers the current upgrade; the [historical 2.1.0 upgrade](../upgrade/2.1.0.md) covers PHP,
+migration order, retained receipts/keys and cache handling. Historical
 short guides remain compatibility navigation, not competing sources of contract truth.
