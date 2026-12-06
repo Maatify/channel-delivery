@@ -27,13 +27,14 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 It installs email-delivery 1.4.0 with PHPMailer 7.4.1.
 
 **Publication snapshot at preparation (2026-12-06):** `2.1.2` was unpublished when this
-artifact was prepared; the tagged v2.1.2 README carries that snapshot.
+artifact was prepared; see the tagged v2.1.2 README for its
+[publication snapshot at preparation (2026-12-06)](https://github.com/Maatify/channel-delivery/blob/9a723f06a8204da79a750228bbc32cc3f66b9468/README.md#maatify-channel-delivery).
 
 **Publication record (2026-12-06, after publication):** `2.1.2` is published as
-[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2). It follows 2.1.1 ([release](docs/releases/2.1.1.md)); the
+[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2). It follows [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) ([release notes](docs/releases/2.1.1.md)); the
 2.1.2 [release guide](docs/releases/2.1.2.md) and [upgrade guide](docs/upgrade/2.1.2.md) ship in
 the tag. v2.1.2 carries the email-delivery 1.4.0 / PHPMailer 7.4.1 security update
-(see the [CHANGELOG](CHANGELOG.md#212---2026-12-06)); v2.1.1 does not. See the tagged v2.1.1 README for its historical
+(see the [CHANGELOG](CHANGELOG.md#212---2026-12-06)); [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) does not. See the tagged v2.1.1 README for its historical
 [publication snapshot at preparation (2026-12-01)](https://github.com/Maatify/channel-delivery/blob/41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88/README.md#maatify-channel-delivery).
 Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). [Security policy](SECURITY.md)
 
@@ -55,8 +56,8 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 ---
 
 Atomic keyed acceptance and receipt lookup are available through the additive
-[v2 HTTP API](docs/api/email-atomic.md). v2.1.1 uses email-delivery 1.3.0;
-the published v2.1.2 uses 1.4.0 with the same HTTP contract.
+[v2 HTTP API](docs/api/email-atomic.md). [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) uses email-delivery 1.3.0;
+the published [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0 with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -190,7 +191,7 @@ composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-
 cd channel-delivery
 ```
 
-v2.1.2 installs email-delivery 1.4.0 with PHPMailer 7.4.1. The earlier v2.1.1 installs
+[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) installs email-delivery 1.4.0 with PHPMailer 7.4.1. The earlier [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) installs
 email-delivery 1.3.0 with PHPMailer 6.x and does not contain that security update; select it only
 deliberately with `composer create-project ... 2.1.1`.
 
