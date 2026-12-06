@@ -89,7 +89,7 @@ jobs:
       # 1) Checkout Repository
       # -------------------------------------------------
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Release qualification compares against existing version tags.
           fetch-tags: true
@@ -109,7 +109,7 @@ jobs:
       # 3) Cache Composer Dependencies
       # -------------------------------------------------
       - name: Cache Composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/composer
@@ -303,7 +303,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run the generic real-proxy checks
         run: tests/proxy-e2e/run-generic.sh
@@ -315,7 +315,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run the reference profile isolation checks
         run: tests/proxy-e2e/run-profile.sh
