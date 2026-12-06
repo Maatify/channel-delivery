@@ -26,7 +26,10 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 2026-12-06 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
 It installs email-delivery 1.4.0 with PHPMailer 7.4.1.
 
-**Publication record (2026-12-06):** `2.1.2` is published as
+**Publication snapshot at preparation (2026-12-06):** `2.1.2` was unpublished when this
+artifact was prepared; the tagged v2.1.2 README carries that snapshot.
+
+**Publication record (2026-12-06, after publication):** `2.1.2` is published as
 [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2). It follows 2.1.1 ([release](docs/releases/2.1.1.md)); the
 2.1.2 [release guide](docs/releases/2.1.2.md) and [upgrade guide](docs/upgrade/2.1.2.md) ship in
 the tag. v2.1.2 carries the email-delivery 1.4.0 / PHPMailer 7.4.1 security update
