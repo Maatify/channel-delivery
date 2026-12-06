@@ -2,7 +2,7 @@
 # channel-delivery Continuous Integration Pipeline
 # ============================================================
 # Purpose:
-# - Run quality checks on every push / PR
+# - Run quality checks on every applicable CI run (push / PR on main and dev, manual dispatch elsewhere)
 # - Execute Unit tests
 # - Validate composer configuration
 # - Run security audit
@@ -269,7 +269,7 @@ jobs:
             bash -n "$example"
           done
 
-      # Source qualification: every commit. Archive integrity, contents and exact source
+      # Source qualification: every applicable CI run. Archive integrity, contents and exact source
       # identity against the release the README documents; CHANGELOG Unreleased may hold
       # the changes this commit adds.
       - name: Verify exact-source artifact (source qualification)

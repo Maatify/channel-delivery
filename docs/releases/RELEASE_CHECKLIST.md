@@ -6,8 +6,10 @@ the approved exact stable version (`X.Y.Z`) and `<EXACT_RELEASE_SHA>` the captur
 
 ## Source and release qualification
 
-- **Source qualification** runs on every push and pull request
-  (`tools/check_release_artifact.py` without `--target`). It checks the archive and the
+- **Source qualification** runs on every applicable CI run
+  (`tools/check_release_artifact.py` without `--target`). On the 2.x maintenance branch,
+  push and pull_request do not trigger the workflow (they are limited to main and dev), so
+  ordinary source qualification is a manual `workflow_dispatch` without `release_target`. It checks the archive and the
   exact source against the release the README documents. Changes made after that
   release are recorded under CHANGELOG Unreleased while they are developed.
 - **Release qualification** (`--target <TARGET>`) runs only for a release candidate: a
