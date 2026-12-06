@@ -98,6 +98,88 @@ final class EmailTransportConfigTest extends TestCase
         self::assertSame('', $configuration->password);
     }
 
+    public function testUnsetHostnameLeavesPhpMailerNamingUnchanged(): void
+    {
+        self::assertNull($this->configuration()->hostname);
+    }
+
+    public function testEmptyHostnameLeavesPhpMailerNamingUnchanged(): void
+    {
+        $_ENV['MAIL_HOSTNAME'] = '';
+
+        self::assertNull($this->configuration()->hostname);
+    }
+
+    /** The value is opt-in and never derived: a sender domain does not become the hostname. */
+    public function testHostnameIsNotDerivedFromTheSenderAddress(): void
+    {
+        $_ENV['MAIL_FROM_ADDRESS'] = 'sender@mailer.example.com';
+
+        self::assertNull($this->configuration()->hostname);
+    }
+
+    #[DataProvider('validHostnames')]
+    public function testConfiguredHostnameReachesTheTransportConfiguration(string $value, string $expected): void
+    {
+        $_ENV['MAIL_HOSTNAME'] = $value;
+
+        self::assertSame($expected, $this->configuration()->hostname);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function validHostnames(): array
+    {
+        return [
+            'subdomain' => ['mailer.example.com', 'mailer.example.com'],
+            'two labels' => ['example.com', 'example.com'],
+            'upper case is stored in lower case' => ['Mailer.Example.COM', 'mailer.example.com'],
+        ];
+    }
+
+    #[DataProvider('invalidHostnames')]
+    public function testInvalidHostnameFailsClearlyWhenSmtpIsResolved(string $value): void
+    {
+        $_ENV['MAIL_PASSWORD'] = 'secret-fixture-password';
+        $_ENV['MAIL_HOSTNAME'] = $value;
+
+        $failure = null;
+        try {
+            $this->configuration();
+        } catch (\Throwable $caught) {
+            $failure = $caught;
+        }
+        self::assertNotNull($failure, 'An invalid MAIL_HOSTNAME must be rejected.');
+
+        $messages = [];
+        $invalidArgument = false;
+        for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
+            $messages[] = $cause->getMessage();
+            $invalidArgument = $invalidArgument || $cause instanceof \InvalidArgumentException;
+        }
+        self::assertTrue($invalidArgument, 'The failure must be an InvalidArgumentException.');
+        $named = array_filter($messages, static fn (string $message): bool => str_starts_with($message, 'MAIL_HOSTNAME '));
+        self::assertNotSame([], $named, 'The failure must name MAIL_HOSTNAME.');
+        foreach ($messages as $message) {
+            self::assertStringNotContainsString('secret-fixture-password', $message);
+            if (trim($value) !== '') {
+                self::assertStringNotContainsString($value, $message, 'The rejected value is not echoed.');
+            }
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function invalidHostnames(): array
+    {
+        return [
+            'single label' => ['localhost'],
+            'IPv4 address' => ['192.0.2.10'],
+            'trailing dot' => ['mailer.example.com.'],
+            'whitespace' => [' mailer.example.com'],
+            'underscore' => ['mail_er.example.com'],
+            'whitespace only' => [' '],
+        ];
+    }
+
     #[DataProvider('requiredSettings')]
     public function testMissingRequiredSettingFailsWhenSmtpIsResolved(string $name): void
     {

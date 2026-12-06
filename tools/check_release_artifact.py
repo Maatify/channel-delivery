@@ -36,6 +36,49 @@ REQUIRED = {
 FORBIDDEN = ("tests/", ".github/", "vendor/", "var/", "storage/", "logs/", ".git/")
 
 
+# Dependency identity read from the shipped composer.json and composer.lock. Each entry is the
+# approved range, written as its floor and meaning a caret range on that floor: the floor's major
+# version only, at or above the floor. email-delivery ^1.4.0 (1.x only) and PHPMailer ^7.4.1 (7.x
+# only; 7.4.1 is the first usable release with the upstream security fixes and is what
+# email-delivery 1.4.0 requires). A new major version is a reviewed change to this table, never
+# something a constraint or lock may introduce on its own.
+# - The locked version must lie in the approved range, whether or not composer.json names the package.
+# - A direct requirement (required for email-delivery; optional for PHPMailer, which the service
+#   reaches only through email-delivery) must be one caret constraint whose lowest version lies in
+#   the approved range, so it can neither go below the floor nor admit another major; the lock must
+#   satisfy it.
+DIRECT_FLOORS = {"maatify/email-delivery": (1, 4, 0)}
+LOCKED_FLOORS = {"phpmailer/phpmailer": (7, 4, 1)}
+
+
+def parse_version(text):
+    match = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.(\d+))?", text or "")
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(2)), int(match.group(3) or 0)
+
+
+def in_caret_range(version, lowest):
+    """Composer caret semantics for a major version of 1 or more: same major, at or above lowest."""
+    return version is not None and version[0] == lowest[0] and version >= lowest
+
+
+def verify_locked_requirement(name, constraint, locked, floor, direct):
+    approved = "^" + ".".join(map(str, floor))
+    version = parse_version(locked)
+    if not in_caret_range(version, floor):
+        raise ValueError(f"Locked {name} {locked} is outside the approved range {approved}")
+    if constraint is None and not direct:
+        return
+    lowest = parse_version(constraint[1:]) if isinstance(constraint, str) and constraint.startswith("^") else None
+    if lowest is None:
+        raise ValueError(f"Expected one caret constraint for {name} in composer.json")
+    if not in_caret_range(lowest, floor):
+        raise ValueError(f"{name} constraint {constraint} is outside the approved range {approved}")
+    if not in_caret_range(version, lowest):
+        raise ValueError(f"Locked {name} {locked} does not satisfy {constraint}")
+
+
 def unreleased_content(changelog):
     """Text between the Unreleased heading and the next version heading (or the end)."""
     match = re.search(r"^## \[Unreleased\][ \t]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
@@ -134,13 +177,14 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
     lock = json.loads(files["composer.lock"])
     if manifest.get("name") != package or manifest.get("type") != "project" or manifest.get("license") != "MIT":
         raise ValueError("Composer identity/type/license mismatch")
-    if manifest["require"].get("php") != "^8.4" or "ext-pdo_mysql" not in manifest["require"] or manifest["require"].get("maatify/email-delivery") != "^1.3":
+    if manifest["require"].get("php") != "^8.4" or "ext-pdo_mysql" not in manifest["require"]:
         raise ValueError("Runtime prerequisites mismatch")
     if "MIT License" not in files["LICENSE"].decode():
         raise ValueError("Repository license mismatch")
     packages = {p["name"]: p["version"] for p in lock["packages"]}
-    if packages.get("maatify/email-delivery") not in ("1.3.0", "v1.3.0"):
-        raise ValueError("Unexpected email engine in qualified project lock")
+    for floors, direct in ((DIRECT_FLOORS, True), (LOCKED_FLOORS, False)):
+        for name, floor in floors.items():
+            verify_locked_requirement(name, manifest["require"].get(name), packages.get(name), floor, direct)
     readme = files["README.md"].decode()
     identity = f"Artifact target: `{target_or_documented}`" if upstream else f"Artifact identity: `{package}`"
     if identity not in readme or "Publication snapshot at preparation" not in readme:
@@ -199,6 +243,25 @@ def check(archive, target, source=None, commit=None, package="maatify/channel-de
             "exact_clean_commit": commit, "qualification": "exact-source-artifact" if commit else "snapshot-only", "result": "PASS"}
 
 
+def mutate_dependency(files, prefix, name, constraint, locked):
+    """Constraint: None keeps it, "" removes it. The locked version is always explicit: a control
+    that inherited the real lock would change meaning whenever composer.lock is updated in range."""
+    if locked is None:
+        raise ValueError("A dependency control must set its own synthetic lock")
+    if constraint is not None:
+        manifest = json.loads(files[prefix + "composer.json"])
+        if constraint:
+            manifest["require"][name] = constraint
+        else:
+            manifest["require"].pop(name, None)
+        files[prefix + "composer.json"] = json.dumps(manifest).encode()
+    lock = json.loads(files[prefix + "composer.lock"])
+    for entry in lock["packages"]:
+        if entry["name"] == name:
+            entry["version"] = locked
+    files[prefix + "composer.lock"] = json.dumps(lock).encode()
+
+
 def negative_controls(archive, target, package="maatify/channel-delivery"):
     # Mutate the actual input ZIP, not a synthetic recreation of its documentation.
     with zipfile.ZipFile(archive) as z:
@@ -208,6 +271,37 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
     documented = re.search(r"Artifact target: `(\d+\.\d+\.\d+)`", original[readme].decode())
     identity_target = target or (documented.group(1) if documented else None)
     cases = ["missing-readme", "secret-env", "git-pointer", "stale-identity"]
+    # Dependency controls: (package, constraint, locked version, expected reason), applied by
+    # mutate_dependency(). Each control sets its own synthetic lock, so neither its outcome nor its
+    # expected message depends on the version the real composer.lock happens to hold (a routine
+    # in-range bump must not change the self-test). The constraint is None to keep the real one
+    # and "" to remove it. Each must be refused by the check its reason names, not by another one.
+    lock_out = "is outside the approved range"
+    ED, PM = "maatify/email-delivery", "phpmailer/phpmailer"
+    dependency_variants = {
+        "stale-email-engine-lock": (ED, "^1.4", "v1.3.0", "Locked maatify/email-delivery v1.3.0 " + lock_out),
+        "email-engine-constraint-below-floor": (ED, "^1.3", "v1.4.0", "maatify/email-delivery constraint ^1.3 " + lock_out),
+        "email-engine-next-major-lock": (ED, "^1.4", "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
+        "email-engine-not-required": (ED, "", "v1.4.0", "Expected one caret constraint for maatify/email-delivery"),
+        "email-engine-next-major": (ED, "^2.0", "v2.0.0", "Locked maatify/email-delivery v2.0.0 " + lock_out),
+        "email-engine-next-major-constraint": (ED, "^2.0", "v1.4.0", "maatify/email-delivery constraint ^2.0 " + lock_out),
+        "email-engine-lock-below-constraint": (ED, "^1.5", "v1.4.0", "Locked maatify/email-delivery v1.4.0 does not satisfy ^1.5"),
+        "vulnerable-phpmailer-lock": (PM, "", "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
+        "phpmailer-lock-below-floor": (PM, "", "v7.4.0", "Locked phpmailer/phpmailer v7.4.0 " + lock_out),
+        "phpmailer-next-major-lock": (PM, "", "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
+        "vulnerable-direct-phpmailer-constraint": (PM, "^6.9", "v7.4.1", "phpmailer/phpmailer constraint ^6.9 " + lock_out),
+        "vulnerable-direct-phpmailer-and-lock": (PM, "^6.9", "v6.12.0", "Locked phpmailer/phpmailer v6.12.0 " + lock_out),
+        "direct-phpmailer-below-floor": (PM, "^7.4.0", "v7.4.1", "phpmailer/phpmailer constraint ^7.4.0 " + lock_out),
+        "direct-phpmailer-next-major": (PM, "^8.0", "v8.0.0", "Locked phpmailer/phpmailer v8.0.0 " + lock_out),
+        "direct-phpmailer-next-major-constraint": (PM, "^8.0", "v7.4.1", "phpmailer/phpmailer constraint ^8.0 " + lock_out),
+        "phpmailer-non-caret-constraint": (PM, "*", "v7.4.1", "Expected one caret constraint for phpmailer/phpmailer"),
+    }
+    cases.extend(dependency_variants)
+    # Positive dependency controls: the same mutation mechanism must still accept these.
+    accepted_dependency_variants = {
+        "direct-phpmailer-at-floor": (PM, "^7.4.1", "v7.4.1"),
+        "email-engine-later-minor": (ED, "^1.4", "v1.5.0"),
+    }
     unreleased_variants = {
         "unreleased-entry": b"- Fixture-only unallocated change.\n",
         "unreleased-numbered": b"1. Fixture-only unallocated change.\n",
@@ -225,6 +319,8 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                 changed[prefix + ".env"] = b"fixture only\n"
             elif case == "git-pointer":
                 changed[prefix + ".git"] = b"gitdir: /fixture-only\n"
+            elif case in dependency_variants:
+                mutate_dependency(changed, prefix, *dependency_variants[case][:3])
             elif case in unreleased_variants:
                 changelog = prefix + "CHANGELOG.md"
                 changed[changelog] = changed[changelog].replace(b"## [Unreleased]\n", b"## [Unreleased]\n\n" + unreleased_variants[case], 1)
@@ -237,9 +333,19 @@ def negative_controls(archive, target, package="maatify/channel-delivery"):
                     z.writestr(name, data)
             try:
                 check(path, target, package=package)
-            except (ValueError, KeyError):
+            except (ValueError, KeyError) as error:
+                if case in dependency_variants and dependency_variants[case][3] not in str(error):
+                    raise ValueError(f"Negative control {case} was rejected for another reason: {error}")
                 continue
             raise ValueError("Negative control was not rejected: " + case)
+        for case, variant in accepted_dependency_variants.items():
+            changed = dict(original)
+            mutate_dependency(changed, prefix, *variant)
+            path = Path(directory) / (case + ".zip")
+            with zipfile.ZipFile(path, "w") as z:
+                for name, data in changed.items():
+                    z.writestr(name, data)
+            check(path, target, package=package)  # raises if a valid dependency set is refused
         if not target:
             # Positive control: source qualification must accept changes recorded under Unreleased.
             changed = dict(original)

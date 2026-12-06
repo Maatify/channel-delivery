@@ -27,6 +27,9 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 See the [release guide](docs/releases/2.1.1.md) and [upgrade guide](docs/upgrade/2.1.1.md).
 See the tagged README for the historical
 [Publication snapshot at preparation (2026-12-01)](https://github.com/Maatify/channel-delivery/blob/41fb4bfdfb29ea31759f654ebe6a3e6db0c3fc88/README.md#maatify-channel-delivery).
+**Unreleased on `main` (not in v2.1.1):** email-delivery 1.4.0 with PHPMailer 7.4.1 (security update) and the
+optional `MAIL_HOSTNAME` setting. v2.1.1 installs email-delivery 1.3.0 with PHPMailer 6.x and does not read
+`MAIL_HOSTNAME`. See the [CHANGELOG](CHANGELOG.md#unreleased).
 Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x. [Security policy](SECURITY.md)
 
 ## Overview
@@ -47,7 +50,8 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 ---
 
 Atomic keyed acceptance and receipt lookup are available through the additive
-[v2 HTTP API](docs/api/email-atomic.md), using email-delivery 1.3.0.
+[v2 HTTP API](docs/api/email-atomic.md). The published v2.1.1 uses email-delivery 1.3.0;
+Unreleased `main` uses 1.4.0 with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -141,7 +145,7 @@ Detailed processing steps:
 
 ## Requirements
 
-- PHP **8.4+** (CI matrix includes 8.4 and 8.5). [Upgrade compatibility](docs/upgrade/2.1.0.md)
+- PHP **8.4+** (CI matrix includes 8.4 and 8.5). (historical [2.1.0 upgrade guide](docs/upgrade/2.1.0.md) for the worker rollout)
 - InnoDB and PDO MySQL. The CI matrix includes MySQL 9.2 and MariaDB 11.4.
 - Redis
 - SMTP server
@@ -271,6 +275,7 @@ SMTP configuration used by the email delivery worker.
 | `MAIL_ENCRYPTION`   | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values prevent SMTP initialization. |
 | `MAIL_TIMEOUT`      | SMTP timeout (seconds)          |
 | `MAIL_DEBUG_LEVEL`  | SMTP debug level (0 = disabled) |
+| `MAIL_HOSTNAME`     | **Unreleased (main, not in v2.1.1; ignored by v2.1.1).** Optional SMTP host identity (`Message-ID` domain and `EHLO` name). Unset keeps the current behavior. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity). |
 
 ---
 
@@ -370,7 +375,7 @@ those paths to [the monitor](docs/how-to/run-worker.md#monitor-queue-stalls).
 * [Documentation Index](docs/index.md)
 * [Usage Guide](docs/guides/USAGE_GUIDE.md)
 * [2.1.1 Upgrade Guide](docs/upgrade/2.1.1.md)
-* [2.1.0 Upgrade Guide](docs/upgrade/2.1.0.md)
+* [2.1.0 Upgrade Guide (historical)](docs/upgrade/2.1.0.md)
 * [Configuration / CLI Reference](docs/reference/configuration.md)
 * [Atomic v2 Contract](docs/api/email-atomic.md)
 * [Synthetic Contract](docs/api/email-synthetic.md)
