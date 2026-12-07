@@ -41,8 +41,8 @@ All notable changes to this project will be documented in this file.
   module files must return arrays, and a few call sites are type-narrowed. This is
   shipped runtime code. Valid configuration and authenticated HTTP behavior are preserved
   apart from the changes above; the narrowing also normalizes unexpected PHP input shapes
-  (a non-scalar value injected directly into `$_ENV` falls back to the setting's default; a
-  non-string `REMOTE_ADDR` in the unauthenticated rate-limit fallback maps to `unknown`).
+  (a non-string `REMOTE_ADDR` in the unauthenticated rate-limit fallback maps to `unknown`).
+  For settings read through `Environment::string()` or `Environment::int()`, missing, null or non-scalar values use the configured default. `Environment::required()` rejects missing, null or non-scalar values; explicitly empty scalar values remain accepted at configuration construction.
 
 ### Development
 
