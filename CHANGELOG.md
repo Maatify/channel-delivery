@@ -39,7 +39,10 @@ All notable changes to this project will be documented in this file.
 
 - Configuration reads `$_ENV` through a typed `Config\Environment` helper, container
   module files must return arrays, and a few call sites are type-narrowed. This is
-  shipped runtime code; behavior is unchanged except for the SMTP settings above.
+  shipped runtime code. Valid configuration and authenticated HTTP behavior are preserved
+  apart from the changes above; the narrowing also normalizes unexpected PHP input shapes
+  (a non-scalar value injected directly into `$_ENV` falls back to the setting's default; a
+  non-string `REMOTE_ADDR` in the unauthenticated rate-limit fallback maps to `unknown`).
 
 ### Development
 
