@@ -52,7 +52,7 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 
 Atomic keyed acceptance and receipt lookup are available through the additive
 [v2 HTTP API](docs/api/email-atomic.md). [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) uses email-delivery 1.3.0;
-[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) and unreleased `main` use 1.4.0 with the same HTTP contract.
+[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0; [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) and `main` use 1.4.1, with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -178,17 +178,17 @@ See [v2 examples](examples/README.md) for same-key recovery and no-send usage.
 ## Installation
 
 A generic `composer create-project maatify/channel-delivery` follows the Stable channel
-on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin 2.1.2:
+on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin 2.2.0:
 
 ```bash
-composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.2
+composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.2.0
 cd channel-delivery
 ```
 
 `composer create-project ... 2.1.1` installs the published [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) package, which locks
 email-delivery 1.3.0 with PHPMailer 6.x and does not contain the 2.1.2 security update; select it only
 deliberately. 2.1.1 remains the artifact target recorded in this README, while the lock of this source
-already uses email-delivery 1.4.0 and PHPMailer 7.4.1. Exact pin for 2.1.1:
+uses email-delivery 1.4.1 and PHPMailer 7.4.1. Exact pin for 2.1.1:
 
 ```bash
 composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.1
@@ -285,7 +285,7 @@ SMTP configuration used by the email delivery worker.
 | `MAIL_ENCRYPTION`   | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values prevent SMTP initialization. |
 | `MAIL_TIMEOUT`      | SMTP timeout (seconds)          |
 | `MAIL_DEBUG_LEVEL`  | SMTP debug level (0 = disabled) |
-| `MAIL_HOSTNAME`     | **Unreleased (main, not in v2.1.2; ignored by v2.1.2).** Optional SMTP host identity (`Message-ID` domain and `EHLO` name). Unset keeps the current behavior. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity). |
+| `MAIL_HOSTNAME`     | **Added in 2.2.0; ignored by v2.1.2.** Optional SMTP host identity (`Message-ID` domain and `EHLO` name). Unset keeps the current behavior. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity). |
 
 ---
 
@@ -384,6 +384,7 @@ those paths to [the monitor](docs/how-to/run-worker.md#monitor-queue-stalls).
 
 * [Documentation Index](docs/index.md)
 * [Usage Guide](docs/guides/USAGE_GUIDE.md)
+* [2.2.0 Upgrade Guide](docs/upgrade/2.2.0.md)
 * [2.1.2 Upgrade Guide](docs/upgrade/2.1.2.md)
 * [2.1.1 Upgrade Guide](docs/upgrade/2.1.1.md)
 * [2.1.0 Upgrade Guide (historical)](docs/upgrade/2.1.0.md)

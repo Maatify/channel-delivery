@@ -10,17 +10,18 @@ Security support continues for both published major lines.
 | Published release line | Security fixes | Latest Stable |
 | --- | --- | --- |
 | 1.x | Supported | [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) |
-| 2.x | Supported | [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) |
+| 2.x | Supported | [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) |
 
 For newer releases, see the [release history](https://github.com/Maatify/channel-delivery/releases).
 The default-branch policy records the current support state. Published artifacts
 retain their own documentation and platform requirements.
 
-The 2.1.2 release (published 2026-12-06) requires PHP 8.4 or later within PHP 8 and contains the
-email-delivery 1.4.0 / PHPMailer 7.4.1 dependency security update; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) does not. This branch also
-carries unpublished changes beyond 2.1.2. See the
-[2.1.2 release guide](docs/releases/2.1.2.md) and the
-[2.1.2 upgrade notes](docs/upgrade/2.1.2.md). Published advisories are listed under
+The 2.2.0 release (published 2026-12-07) requires PHP 8.4 or later within PHP 8. It adds the optional
+`MAIL_HOSTNAME` setting, requires the SMTP settings to be defined and locks email-delivery 1.4.1; it keeps the
+email-delivery 1.4 / PHPMailer 7.4.1 dependency security update of [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2), which [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) does not contain. This branch also
+carries unpublished changes beyond 2.2.0. See the
+[2.2.0 release guide](docs/releases/2.2.0.md) and the
+[2.2.0 upgrade notes](docs/upgrade/2.2.0.md). Published advisories are listed under
 [Security advisories](https://github.com/Maatify/channel-delivery/security/advisories).
 
 ## Reporting a vulnerability
