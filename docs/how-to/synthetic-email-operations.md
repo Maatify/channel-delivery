@@ -3,7 +3,7 @@
 The source change does not deploy anything, execute production SQL or alter mail
 policy. Enable the optional endpoint only after the following operator steps:
 
-1. Install the committed dependency lock (email-delivery 1.3.0 in v2.1.1, 1.4.0 in v2.1.2, 1.4.1 in the unreleased 2.x source) on PHP 8.4+.
+1. Install the committed dependency lock (email-delivery 1.3.0 in v2.1.1, 1.4.0 in v2.1.2, 1.4.1 in v2.2.0) on PHP 8.4+.
    On a fresh service, apply [service 001–003](../guides/USAGE_GUIDE.md#choose-the-schema)
    first. An existing v1 service keeps those migrations and existing data.
 2. Apply `migrations/004_create_email_consumer_bindings.sql`, then apply
