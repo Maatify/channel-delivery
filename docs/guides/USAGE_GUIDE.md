@@ -11,7 +11,7 @@ The service requires PHP 8.4 or later, PDO MySQL, the extensions in
 `composer.json`, InnoDB, Redis for request counting and SMTP for real delivery.
 The source CI matrix includes PHP 8.4 and 8.5, MySQL 9.2 and MariaDB 11.4.
 Remote HTTP clients use their own runtime. See the [2.2.0 release guide](../releases/2.2.0.md)
-and [upgrade guide](../upgrade/2.2.0.md) for this source, then the
+and [upgrade guide](../upgrade/2.2.0.md) (latest published release), then the
 [2.1.2](../releases/2.1.2.md), [2.1.1](../releases/2.1.1.md), [historical 2.1.0](../releases/2.1.0.md) and
 [historical 2.0.0](../releases/2.0.0.md) release guides.
 

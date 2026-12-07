@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [2.2.0]
+## [2.2.0] - 2026-12-07
+
+Published as [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0).
 
 ### Added
 
@@ -205,7 +207,8 @@ Published as [v2.0.0](https://github.com/Maatify/channel-delivery/releases/tag/v
 - Redis sliding window rate limiter.
 - API key generation and IP whitelisting.
 
-[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.1.2...2.x
+[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.2.0...2.x
+[2.2.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0
 [2.1.2]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2
 [2.1.1]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1
 [2.1.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0

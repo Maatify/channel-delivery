@@ -17,15 +17,14 @@ publication. See the
 [published release](https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0)
 and [release history](https://github.com/Maatify/channel-delivery/releases).
 The immutable 2.0.0 artifact retains its dated preparation snapshot. On this
-maintenance branch, this file is a snapshot of the support policy at preparation
+maintenance branch, this file is a snapshot of the support policy after publication
 of 2.2.0 (2026-12-07); the live policy is the one on the `main` branch.
 
-At that date, the latest published stable releases per supported major line were [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) (1.x)
-and [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (2.x). v2.1.2
-contains the email-delivery 1.4.0 / PHPMailer 7.4.1 dependency security update; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) and v1.1.1 do
-not. This source targets 2.2.0 and requires PHP 8.4 or later within PHP 8. 2.2.0 adds
-the optional `MAIL_HOSTNAME` setting and requires the SMTP settings to be defined; it keeps the
-email-delivery 1.4 / PHPMailer 7.4.1 security baseline of v2.1.2 (see the
+The latest published stable releases per supported major line are [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) (1.x)
+and [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) (2.x). v2.2.0 keeps the email-delivery 1.4 / PHPMailer 7.4.1 dependency security
+update of [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (locking email-delivery 1.4.1); [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) and v1.1.1 do
+not contain it. This source targets 2.2.0 and requires PHP 8.4 or later within PHP 8. 2.2.0 adds
+the optional `MAIL_HOSTNAME` setting and requires the SMTP settings to be defined (see the
 [2.2.0 upgrade guide](docs/upgrade/2.2.0.md)).
 Published artifacts follow their own manifests, including the published 2.0.0
 baseline. See the [2.2.0 release notes](docs/releases/2.2.0.md), the

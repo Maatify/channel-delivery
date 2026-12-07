@@ -16,7 +16,7 @@
 - [Upgrade to 2.1.0 (historical)](docs/upgrade/2.1.0.md): processing lease, schema checks and worker rollout.
 
 ## Release and community
-- [2.2.0](docs/releases/2.2.0.md): optional MAIL_HOSTNAME, required SMTP settings, email-delivery 1.4.1, PHPStan 2 (dev).
+- [Latest published 2.2.0](docs/releases/2.2.0.md): optional MAIL_HOSTNAME, required SMTP settings, email-delivery 1.4.1, PHPStan 2 (dev).
 - [2.1.2](docs/releases/2.1.2.md): email-delivery 1.4.0 / PHPMailer 7.4.1 security update.
 - [2.1.1](docs/releases/2.1.1.md): security patch for client-IP derivation behind trusted ingress.
 - [Published 2.1.0](docs/releases/2.1.0.md): publication, compatibility and upgrade guidance.

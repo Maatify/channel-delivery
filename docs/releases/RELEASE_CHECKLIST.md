@@ -118,6 +118,35 @@ Normal contributor verification needs the full source clone, not the deployment 
 
 Historical record; do not re-qualify these versions on another commit.
 
+- **2.2.0**: tag `v2.2.0` (annotated tag object `31aa324dfd22c876e2a1b5d88dc97672e5b6a578`) at
+  `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311` (tree `2adff5a4bc005dac240263a61f0bed6ceea35b75`) on the
+  `2.x` maintenance branch, published 2026-12-07
+  ([Release](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)). Optional `MAIL_HOSTNAME`,
+  required SMTP settings, email-delivery 1.4.1 (locked at `458e4e3f9d4d7e4153497776ee048ed328a100d0`) and
+  PHPStan 2 for development; schema, migrations, HTTP contracts, PHP requirement and PHPMailer 7.4.1
+  unchanged. Qualification
+  [run 47756594635](https://github.com/Maatify/channel-delivery/actions/runs/47756594635) and tag
+  [run 47757120253](https://github.com/Maatify/channel-delivery/actions/runs/47757120253): each 6/6 in
+  release mode, 108 files, 27 negative controls, archive SHA-256
+  `83bab316944668da0c4ba59ac214d1431a105e83fae537984776db8d682e695a`. Packagist v2.2.0 dist and source
+  reference `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`; post-publication verification
+  of the Packagist dist, recorded in the release maintainers' [qualification, publication and PAV receipt](https://github.com/Maatify/channel-delivery/issues/34#issuecomment-7473426761)
+  (it holds the full command forms, the consumer log line and the local clean-clone check; the reviewers did not independently re-run it). Dist URL
+  `https://api.github.com/repos/Maatify/channel-delivery/zipball/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`, ZIP SHA-256
+  `eeb9290fb9c480be98d2798cfbe185dd3269ac7c5e4756e6a94837f11ce6b310`. Per-file comparison: after stripping the dist's
+  single root directory, the SHA-256 of all 108 extracted files matches `git archive v2.2.0` (same 108 paths, none missing,
+  none extra). ZIP containers: the dist ZIP and the maintainers' local tag archive (SHA-256
+  `75fe9f3bf33e9c9e011be2fe6416091eea69b79b3e2a1ba937c0d819339b22e2`) are different containers; the claim is per-file identity, not
+  identical ZIP bytes, and no reason for the container difference is asserted. These hashes are separate from the CI
+  exact-source archive SHA-256 above (`83bab316…695a`), which is the checker's own archive of the qualified commit.
+  The checker was run against the downloaded dist ZIP in release mode and passed (108 files); its form is
+  `python3 tools/check_release_artifact.py --target 2.2.0 --archive <downloaded-dist.zip> --source . --commit 23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`.
+  A clean `composer create-project` of version 2.2.0 from the dist (form:
+  `composer create-project --prefer-dist --no-dev --no-scripts --no-interaction maatify/channel-delivery <fresh-destination> 2.2.0`;
+  PHP 8.5.13, Composer 2.10.2) resolved email-delivery v1.4.1 (source/dist reference
+  `458e4e3f9d4d7e4153497776ee048ed328a100d0`) and phpmailer v7.4.1, and `composer audit --no-dev` reported no advisories.
+  The receipt states that the Owner's publication GO was given to the lead directly.
+  Guides: [release notes](2.2.0.md), [upgrade](../upgrade/2.2.0.md).
 - **2.1.2**: tag `v2.1.2` (annotated tag object `cd264a9c0d746d1a4c6fc78cbab1ee13d19af3c0`) at
   `9a723f06a8204da79a750228bbc32cc3f66b9468` (tree `beee4d47b9a7865ff419cfa7ae34d5a03da4ffc1`) on the
   `2.x` maintenance branch, published 2026-12-06
