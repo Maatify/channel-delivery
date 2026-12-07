@@ -22,16 +22,16 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 **Artifact target: `2.1.1`** — project release identity; HTTP API versioning is separate.
 
-**Latest Stable: [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)**, published on
-2026-12-06 from the `2.x` maintenance branch and available on
-[Packagist](https://packagist.org/packages/maatify/channel-delivery). It installs email-delivery 1.4.0
-with PHPMailer 7.4.1; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) does not. See the [release guide](docs/releases/2.1.2.md) and
-[upgrade guide](docs/upgrade/2.1.2.md).
+**Latest Stable: [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)**, published on
+2026-12-07 from the `2.x` maintenance branch and available on
+[Packagist](https://packagist.org/packages/maatify/channel-delivery). It installs email-delivery 1.4.1
+with PHPMailer 7.4.1; [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) installs email-delivery 1.4.0 and does not read `MAIL_HOSTNAME`. See the [release guide](docs/releases/2.2.0.md) and
+[upgrade guide](docs/upgrade/2.2.0.md).
 See the tagged README for the historical
-[Publication snapshot at preparation (2026-12-06)](https://github.com/Maatify/channel-delivery/blob/9a723f06a8204da79a750228bbc32cc3f66b9468/README.md#maatify-channel-delivery).
-**Unreleased on `main` (not in [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)):** the optional `MAIL_HOSTNAME` setting and the other changes listed
-under [Unreleased](CHANGELOG.md#unreleased). [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) does not read `MAIL_HOSTNAME`.
-Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). [Security policy](SECURITY.md)
+[Publication snapshot at preparation (2026-12-07)](https://github.com/Maatify/channel-delivery/blob/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311/README.md#maatify-channel-delivery).
+**Unreleased on `main` (not in [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)):** only the release-tooling changes listed
+under [Unreleased](CHANGELOG.md#unreleased).
+Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)). [Security policy](SECURITY.md)
 
 ## Overview
 
