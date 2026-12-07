@@ -64,7 +64,10 @@ Published as [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v
   with its own Composer root is not affected, even on the same host. See the
   [2.1.2 upgrade guide](docs/upgrade/2.1.2.md).
 
-## [2.1.1]
+## [2.1.1] - 2026-12-01
+
+Published as [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1).
+Security advisory: [GHSA-2w5m-m6w3-c3xm](https://github.com/Maatify/channel-delivery/security/advisories/GHSA-2w5m-m6w3-c3xm).
 
 ### Security
 
@@ -91,7 +94,9 @@ Published as [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v
 - `ApiKeyMiddleware::__construct(..., array $trustedProxies = [])` is unchanged; an entry
   that is not an IP address now throws `InvalidArgumentException` instead of being kept.
 
-## [2.1.0]
+## [2.1.0] - 2026-11-24
+
+Published as [v2.1.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0).
 
 ### Security
 
