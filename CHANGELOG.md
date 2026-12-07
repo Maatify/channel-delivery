@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Development
+
+This ledger records main's release-tooling history. The tooling is identical to the `2.x`
+implementation published in 2.1.2 and 2.2.0, so no change beyond 2.2.0 is pending.
+
+- Separate source qualification from release qualification in
+  `tools/check_release_artifact.py` and CI. Every commit is checked against the
+  release its README documents and may record changes under Unreleased. A
+  release target (`--target`, a `vX.Y.Z` tag or a manual CI run) still requires
+  its allocation and an Unreleased section with no content, and an existing tag
+  must point at the qualified commit; a tag that cannot be verified, including a
+  malformed tag reference, fails the check (Git 2.43+ required). The release checklist is now target-generic, with published releases
+  kept as history. The 2.x maintenance branch shipped a backport of this split in [2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2).
+
+## [2.2.0] - 2026-12-07
+
+Published as [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) (from the 2.x maintenance branch).
+
 ### Added
 
 - Optional `MAIL_HOSTNAME`: the SMTP host identity used as the `Message-ID`
@@ -18,21 +36,34 @@ All notable changes to this project will be documented in this file.
 - Missing required SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
   `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`) now fail with
   `<NAME> is required.` when SMTP is resolved, instead of a PHP warning and an
-  empty value. Empty values remain accepted.
+  empty value. Explicitly empty values remain accepted, but only when the
+  transport configuration is constructed: they do not switch SMTP authentication
+  off (the email-delivery transport always enables it) and do not guarantee that
+  the relay accepts the connection. A deployment that omitted one of these keys
+  entirely (previously accepted with a warning) now stops when SMTP is resolved;
+  set the key, empty if intended.
+- Adopt `maatify/email-delivery` v1.4.1 (constraint stays `^1.4`; locked at
+  `458e4e3f9d4d7e4153497776ee048ed328a100d0`). The outcome `UPDATE` that persists `sent`
+  now also clears `last_error` to `''`, so a job that failed transiently and then reached
+  `sent` no longer keeps a stale error next to it (only when that `UPDATE` takes effect).
+  The service schema declares `last_error NOT NULL DEFAULT ''`, which is compatible; no
+  migration is needed and historical `sent` rows are not automatically backfilled.
+  `attempts` and the first `sent_at` are preserved; failures remain logged. PHPMailer
+  stays 7.4.1.
+
+### Internal
+
+- Configuration reads `$_ENV` through a typed `Config\Environment` helper, container
+  module files must return arrays, and a few call sites are type-narrowed. This is
+  shipped runtime code. Valid configuration and authenticated HTTP behavior are preserved
+  apart from the changes above; the narrowing also normalizes unexpected PHP input shapes
+  (a non-string `REMOTE_ADDR` in the unauthenticated rate-limit fallback maps to `unknown`).
+  For settings read through `Environment::string()` or `Environment::int()`, missing, null or non-scalar values use the configured default. `Environment::required()` rejects missing, null or non-scalar values; explicitly empty scalar values remain accepted at configuration construction.
 
 ### Development
 
-- Upgrade PHPStan to 2.x and fix every error it reports at `--level=max` without
-  ignores or a baseline. Configuration reads `$_ENV` through a typed
-  `Config\Environment` helper, and container module files must return arrays.
-- Separate source qualification from release qualification in
-  `tools/check_release_artifact.py` and CI. Every commit is checked against the
-  release its README documents and may record changes under Unreleased. A
-  release target (`--target`, a `vX.Y.Z` tag or a manual CI run) still requires
-  its allocation and an Unreleased section with no content, and an existing tag
-  must point at the qualified commit; a tag that cannot be verified, including a
-  malformed tag reference, fails the check (Git 2.43+ required). The release checklist is now target-generic, with published releases
-  kept as history. The 2.x maintenance branch shipped a backport of this split in [2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2).
+- Upgrade PHPStan to 2.x (`^2.2`, locked 2.3.7) and fix every error it reports at
+  `--level=max` without ignores or a baseline. PHPStan is a development dependency.
 
 ## [2.1.2] - 2026-12-06
 
@@ -240,7 +271,8 @@ Security advisory: [GHSA-2w5m-m6w3-c3xm](https://github.com/Maatify/channel-deli
 - Redis sliding window rate limiter.
 - API key generation and IP whitelisting.
 
-[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/Maatify/channel-delivery/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0
 [2.1.2]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2
 [2.1.1]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1
 [2.1.0]: https://github.com/Maatify/channel-delivery/releases/tag/v2.1.0

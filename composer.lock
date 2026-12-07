@@ -246,16 +246,16 @@
         },
         {
             "name": "maatify/email-delivery",
-            "version": "v1.4.0",
+            "version": "v1.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Maatify/email-delivery.git",
-                "reference": "72934953316cb64d2494a90a7b7225ad617124ac"
+                "reference": "458e4e3f9d4d7e4153497776ee048ed328a100d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Maatify/email-delivery/zipball/72934953316cb64d2494a90a7b7225ad617124ac",
-                "reference": "72934953316cb64d2494a90a7b7225ad617124ac",
+                "url": "https://api.github.com/repos/Maatify/email-delivery/zipball/458e4e3f9d4d7e4153497776ee048ed328a100d0",
+                "reference": "458e4e3f9d4d7e4153497776ee048ed328a100d0",
                 "shasum": ""
             },
             "require": {
@@ -300,7 +300,7 @@
                 "issues": "https://github.com/Maatify/email-delivery/issues",
                 "source": "https://github.com/Maatify/email-delivery"
             },
-            "time": "2026-12-05T22:33:59+00:00"
+            "time": "2026-12-07T01:53:21+00:00"
         },
         {
             "name": "maatify/psr-logger",

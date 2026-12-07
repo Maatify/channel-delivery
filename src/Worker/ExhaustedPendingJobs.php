@@ -10,7 +10,7 @@ use RuntimeException;
 /** The legacy reset could return an exhausted job to pending before this rollout. */
 final class ExhaustedPendingJobs extends RuntimeException
 {
-    // Compatibility gate for the four-attempt cap of the email-delivery worker (1.3.0, unchanged in the qualified 1.4.0 lock).
+    // Compatibility gate for the four-attempt cap of the email-delivery worker (1.3.0, unchanged in the 1.4.0 and 1.4.1 locks).
     public const ATTEMPT_LIMIT = 4;
 
     public static function exist(PDO $pdo): bool
