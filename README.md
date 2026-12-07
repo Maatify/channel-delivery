@@ -22,19 +22,20 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 **Artifact target: `2.2.0`** — project release identity; HTTP API versioning is separate.
 
-**Latest published stable: [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)**, published on
-2026-12-06 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
-It installs email-delivery 1.4.0 with PHPMailer 7.4.1.
+**As of preparation (2026-12-07), the latest published stable is [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)**
+(published on 2026-12-06 on [Packagist](https://packagist.org/packages/maatify/channel-delivery);
+it installs email-delivery 1.4.0 with PHPMailer 7.4.1).
 
 **Publication snapshot at preparation (2026-12-07):** `2.2.0` is unpublished.
 The published baseline is [2.1.2](docs/releases/2.1.2.md). See the
 [2.2.0 release guide](docs/releases/2.2.0.md) and [upgrade guide](docs/upgrade/2.2.0.md).
 The 2.2.0 candidate adds the optional `MAIL_HOSTNAME` setting, requires the SMTP settings to be defined
 and locks email-delivery 1.4.1 (see the [CHANGELOG](CHANGELOG.md#220)); [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) does not read
-`MAIL_HOSTNAME`. Until 2.2.0 is published, use the v2.1.2 guides for the installed release. See the tagged
+`MAIL_HOSTNAME`. This statement describes the state at preparation; the release page and
+[Packagist](https://packagist.org/packages/maatify/channel-delivery) show what is published now. See the tagged
 v2.1.2 README for its historical
 [publication snapshot at preparation (2026-12-06)](https://github.com/Maatify/channel-delivery/blob/9a723f06a8204da79a750228bbc32cc3f66b9468/README.md#maatify-channel-delivery).
-Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). [Security policy](SECURITY.md)
+Security support covers both 1.x (latest at preparation: [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest at preparation: [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). [Security policy](SECURITY.md)
 
 ## Overview
 
@@ -181,23 +182,20 @@ See [v2 examples](examples/README.md) for same-key recovery and no-send usage.
 ## Installation
 
 A generic `composer create-project maatify/channel-delivery` follows the Stable channel
-on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin the latest
-published 2.x release, v2.1.2:
-
-```bash
-composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.1.2
-cd channel-delivery
-```
-
-[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) installs email-delivery 1.4.0 with PHPMailer 7.4.1. The earlier [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) installs
-email-delivery 1.3.0 with PHPMailer 6.x and does not contain that security update; select it only
-deliberately with `composer create-project ... 2.1.1`. Once 2.2.0 is published, select it explicitly with:
+on [Packagist](https://packagist.org/packages/maatify/channel-delivery). This source targets 2.2.0;
+once `v2.2.0` is published, pin it exactly:
 
 ```bash
 composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.2.0
+cd channel-delivery
 ```
 
-2.2.0 locks email-delivery 1.4.1 with PHPMailer 7.4.1.
+2.2.0 locks email-delivery 1.4.1 with PHPMailer 7.4.1. If 2.2.0 is not yet available, the
+previous release, [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (email-delivery 1.4.0, PHPMailer 7.4.1),
+installs with `composer create-project ... 2.1.2`; it does not read `MAIL_HOSTNAME`. The earlier
+[v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) installs email-delivery 1.3.0 with
+PHPMailer 6.x and does not contain the security update; select it only deliberately with
+`composer create-project ... 2.1.1`.
 
 For source review or contribution, use a reviewed checkout:
 

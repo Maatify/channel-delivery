@@ -27,18 +27,24 @@ All notable changes to this project will be documented in this file.
   entirely (previously accepted with a warning) now stops when SMTP is resolved;
   set the key, empty if intended.
 - Adopt `maatify/email-delivery` v1.4.1 (constraint stays `^1.4`; locked at
-  `458e4e3f9d4d7e4153497776ee048ed328a100d0`). The `sent` update now clears
-  `last_error` to `''`, so a job that failed transiently and then succeeded no
-  longer keeps a stale error next to `sent`. The service schema declares
-  `last_error NOT NULL DEFAULT ''`, which is compatible; no migration is needed and
-  historical `sent` rows are not backfilled. `attempts`, the first `sent_at` and the
-  failure logs are unchanged. PHPMailer stays 7.4.1.
+  `458e4e3f9d4d7e4153497776ee048ed328a100d0`). The outcome `UPDATE` that persists `sent`
+  now also clears `last_error` to `''`, so a job that failed transiently and then reached
+  `sent` no longer keeps a stale error next to it (only when that `UPDATE` takes effect).
+  The service schema declares `last_error NOT NULL DEFAULT ''`, which is compatible; no
+  migration is needed and historical `sent` rows are not automatically backfilled.
+  `attempts` and the first `sent_at` are preserved; failures remain logged. PHPMailer
+  stays 7.4.1.
+
+### Internal
+
+- Configuration reads `$_ENV` through a typed `Config\Environment` helper, container
+  module files must return arrays, and a few call sites are type-narrowed. This is
+  shipped runtime code; behavior is unchanged except for the SMTP settings above.
 
 ### Development
 
 - Upgrade PHPStan to 2.x (`^2.2`, locked 2.3.7) and fix every error it reports at
-  `--level=max` without ignores or a baseline. Configuration reads `$_ENV` through
-  a typed `Config\Environment` helper, and container module files must return arrays.
+  `--level=max` without ignores or a baseline. PHPStan is a development dependency.
 
 ## [2.1.2] - 2026-12-06
 
