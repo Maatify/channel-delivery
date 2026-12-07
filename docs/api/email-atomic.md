@@ -1,6 +1,6 @@
 # Atomic email acceptance (v2)
 
-This additive API uses `maatify/email-delivery`: 1.3.0 in v2.1.1, 1.4.0 in v2.1.2 (not in v2.1.1). The HTTP contract is the same. Existing
+This additive API uses `maatify/email-delivery`: 1.3.0 in v2.1.1, 1.4.0 in v2.1.2 and 1.4.1 in the unreleased 2.x source (not in v2.1.1). The HTTP contract is the same. Existing
 `POST /api/v1/email/enqueue` keeps its per-call insert and `{"status":"queued"}`
 response; an Idempotency-Key on v1 does not deduplicate anything.
 

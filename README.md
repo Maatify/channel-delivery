@@ -25,6 +25,8 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 **Latest published stable: [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)**, published on
 2026-12-06 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
 It installs email-delivery 1.4.0 with PHPMailer 7.4.1.
+**Unreleased on `2.x` (not in [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)):** the optional `MAIL_HOSTNAME` setting, required SMTP settings, PHPStan 2 and email-delivery 1.4.1, listed under
+[Unreleased](CHANGELOG.md#unreleased). [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) does not read `MAIL_HOSTNAME`.
 
 **Publication snapshot at preparation (2026-12-06):** `2.1.2` was unpublished when this
 artifact was prepared; see the tagged v2.1.2 README for its
@@ -57,7 +59,7 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 
 Atomic keyed acceptance and receipt lookup are available through the additive
 [v2 HTTP API](docs/api/email-atomic.md). [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) uses email-delivery 1.3.0;
-the published [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0 with the same HTTP contract.
+the published [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0 (unreleased 2.x source: 1.4.1) with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -286,6 +288,7 @@ SMTP configuration used by the email delivery worker.
 | `MAIL_ENCRYPTION`   | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values prevent SMTP initialization. |
 | `MAIL_TIMEOUT`      | SMTP timeout (seconds)          |
 | `MAIL_DEBUG_LEVEL`  | SMTP debug level (0 = disabled) |
+| `MAIL_HOSTNAME`     | **Unreleased (2.x, not in v2.1.2; ignored by v2.1.2).** Optional SMTP host identity (`Message-ID` domain and `EHLO` name). Unset keeps the current behavior. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity). |
 
 ---
 

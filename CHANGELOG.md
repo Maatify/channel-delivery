@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Optional `MAIL_HOSTNAME`: the SMTP host identity used as the `Message-ID`
+  domain and the `EHLO`/`HELO` name. Unset or empty keeps PHPMailer's own choice
+  exactly as before; it has no default and is never derived from the sender
+  address. An invalid value (not a fully qualified domain name of at least two
+  labels) fails SMTP initialization with an `InvalidArgumentException` naming
+  `MAIL_HOSTNAME`. See [SMTP host identity](docs/reference/configuration.md#smtp-host-identity).
+
+### Changed
+
+- Missing required SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`) now fail with
+  `<NAME> is required.` when SMTP is resolved, instead of a PHP warning and an
+  empty value. Empty values remain accepted. A deployment that omitted one of
+  these keys entirely (previously accepted with a warning) now stops when SMTP is
+  resolved; set the key, empty if intended.
+- Adopt `maatify/email-delivery` v1.4.1 (constraint stays `^1.4`; locked at
+  `458e4e3f9d4d7e4153497776ee048ed328a100d0`). The `sent` update now clears
+  `last_error` to `''`, so a job that failed transiently and then succeeded no
+  longer keeps a stale error next to `sent`. The service schema declares
+  `last_error NOT NULL DEFAULT ''`, which is compatible; no migration is needed and
+  historical `sent` rows are not backfilled. `attempts`, the first `sent_at` and the
+  failure logs are unchanged. PHPMailer stays 7.4.1.
+
+### Development
+
+- Upgrade PHPStan to 2.x (`^2.2`, locked 2.3.7) and fix every error it reports at
+  `--level=max` without ignores or a baseline. Configuration reads `$_ENV` through
+  a typed `Config\Environment` helper, and container module files must return arrays.
+
 ## [2.1.2] - 2026-12-06
 
 Published as [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2).

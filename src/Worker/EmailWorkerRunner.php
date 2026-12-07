@@ -86,7 +86,7 @@ final class EmailWorkerRunner
         $connectionFailures = 0;
         $batchFailures = 0;
         $lastSuccess = null;
-        $heartbeatAt = $previous?->updatedAt ?? time();
+        $heartbeatAt = $previous->updatedAt ?? time();
         $outcomes = new EmailWorkerOutcomeLogger(
             $this->logger,
             $previous,

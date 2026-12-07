@@ -15,6 +15,7 @@ use Maatify\ChannelDelivery\Http\Middleware\RateLimitMiddleware;
 use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Factory\AppFactory;
+use Slim\Routing\RouteCollectorProxy;
 
 final class Application
 {
@@ -43,7 +44,7 @@ final class Application
         $app->get('/health', HealthCheckHandler::class);
 
         // ── Protected (API Key + IP whitelist) ────────────────
-        $app->group('/api/v1', function ($group): void {
+        $app->group('/api/v1', function (RouteCollectorProxy $group): void {
             $group->post('/email/enqueue', EnqueueEmailHandler::class);
             // Middleware chain (outermost = last executed):
             // Request → RateLimitMiddleware → ApiKeyMiddleware → Handler
@@ -53,7 +54,7 @@ final class Application
             ->add(RateLimitMiddleware::class)
             ->add(ApiKeyMiddleware::class);
 
-        $app->group('/api/v2', function ($group): void {
+        $app->group('/api/v2', function (RouteCollectorProxy $group): void {
             $group->post('/email/enqueue', AtomicEmailHandler::class);
             $group->post('/email/synthetic', SyntheticEmailHandler::class);
             $group->get('/email/receipt', [AtomicEmailHandler::class, 'receipt']);

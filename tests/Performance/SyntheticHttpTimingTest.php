@@ -41,7 +41,7 @@ final class SyntheticHttpTimingTest extends AtomicHttpMysqlTestCase
         self::assertNotFalse($log);
         $environment = getenv();
         foreach ($_ENV as $name => $value) {
-            if (is_string($value)) {
+            if (is_string($name) && is_string($value)) {
                 $environment[$name] = $value;
             }
         }
@@ -118,7 +118,12 @@ final class SyntheticHttpTimingTest extends AtomicHttpMysqlTestCase
                 sort($values);
                 $summary[$name] = ['n' => count($values), 'p50_ms' => $values[9], 'p95_ms' => $values[18], 'min_ms' => $values[0], 'max_ms' => $values[19]];
             }
-            self::assertGreaterThan(20.0, $summary['synthetic_delay_50ms_control']['p50_ms'] - $summary['synthetic']['p50_ms']);
+            $control = $summary['synthetic_delay_50ms_control'] ?? null;
+            $synthetic = $summary['synthetic'] ?? null;
+            if ($control === null || $synthetic === null) {
+                self::fail('The synthetic and delayed-control cases must both be sampled.');
+            }
+            self::assertGreaterThan(20.0, $control['p50_ms'] - $synthetic['p50_ms']);
             echo "\nSYNTHETIC_TIMING " . json_encode(['php' => PHP_VERSION, 'scope' => 'local loopback HTTP, sequential, idle worker, 20 samples/case after 3 warmups; no timing-equivalence claim', 'summary' => $summary], JSON_THROW_ON_ERROR) . "\n";
         } finally {
             proc_terminate($server);
