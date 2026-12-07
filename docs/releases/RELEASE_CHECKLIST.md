@@ -126,8 +126,8 @@ Historical record; do not re-qualify these versions on another commit.
   release mode, 108 files, 27 negative controls, archive SHA-256
   `83bab316944668da0c4ba59ac214d1431a105e83fae537984776db8d682e695a`. Packagist v2.2.0 dist and source
   reference `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`; post-publication verification
-  of the Packagist dist, reported by the release maintainers (an abbreviated summary, not a command transcript;
-  the receipt is not linked from this record and was not independently re-run by the reviewers). Dist URL
+  of the Packagist dist, recorded in the release maintainers' [qualification, publication and PAV receipt](https://github.com/Maatify/channel-delivery/issues/34#issuecomment-7473426761)
+  (it holds the full command forms, the consumer log line and the local clean-clone check; the reviewers did not independently re-run it). Dist URL
   `https://api.github.com/repos/Maatify/channel-delivery/zipball/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`, ZIP SHA-256
   `eeb9290fb9c480be98d2798cfbe185dd3269ac7c5e4756e6a94837f11ce6b310`. Per-file comparison: after stripping the dist's
   single root directory, the SHA-256 of all 108 extracted files matches `git archive v2.2.0` (same 108 paths, none missing,
@@ -141,7 +141,7 @@ Historical record; do not re-qualify these versions on another commit.
   `composer create-project --prefer-dist --no-dev --no-scripts --no-interaction maatify/channel-delivery <fresh-destination> 2.2.0`;
   PHP 8.5.13, Composer 2.10.2) resolved email-delivery v1.4.1 (source/dist reference
   `458e4e3f9d4d7e4153497776ee048ed328a100d0`) and phpmailer v7.4.1, and `composer audit --no-dev` reported no advisories.
-  The release maintainers' receipt and the separate Owner publication decision are not linked from this record.
+  The receipt states that the Owner's publication GO was given to the lead directly.
   Guides: [release notes](2.2.0.md), [upgrade](../upgrade/2.2.0.md).
 - **2.1.2**: tag `v2.1.2` (annotated tag object `cd264a9c0d746d1a4c6fc78cbab1ee13d19af3c0`) at
   `9a723f06a8204da79a750228bbc32cc3f66b9468` (tree `beee4d47b9a7865ff419cfa7ae34d5a03da4ffc1`) on the
