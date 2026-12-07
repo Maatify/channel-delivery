@@ -125,9 +125,17 @@ Historical record; do not re-qualify these versions on another commit.
   [run 47757120253](https://github.com/Maatify/channel-delivery/actions/runs/47757120253): each 6/6 in
   release mode, 108 files, 27 negative controls, archive SHA-256
   `83bab316944668da0c4ba59ac214d1431a105e83fae537984776db8d682e695a`. Packagist v2.2.0 dist and source
-  reference `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`; the dist (108 files) is byte-identical to the tag
-  archive and passes the checker, and a clean `create-project` of 2.2.0 resolves email-delivery 1.4.1 and
-  PHPMailer 7.4.1 with a clean audit. Guides: [release notes](2.2.0.md), [upgrade](../upgrade/2.2.0.md).
+  reference `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`; post-publication verification
+  of the Packagist dist (`https://api.github.com/repos/Maatify/channel-delivery/zipball/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`,
+  ZIP SHA-256 `eeb9290fb9c480be98d2798cfbe185dd3269ac7c5e4756e6a94837f11ce6b310`): after stripping the dist's single root
+  directory, the per-file SHA-256 of all 108 files matches `git archive v2.2.0` (same 108 paths, none missing, none extra).
+  The two ZIP containers themselves differ (the local tag archive has SHA-256
+  `75fe9f3bf33e9c9e011be2fe6416091eea69b79b3e2a1ba937c0d819339b22e2`), which is expected for ZIP metadata; the claim is
+  per-file identity, not identical ZIP bytes. `tools/check_release_artifact.py --target 2.2.0 --commit 23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311 --source .`
+  run on the dist ZIP itself passes (release mode, 108 files). `composer create-project --prefer-dist --no-dev maatify/channel-delivery 2.2.0`
+  (PHP 8.5.13, Composer 2.10.2) installed from the dist and resolved email-delivery v1.4.1 (source/dist reference
+  `458e4e3f9d4d7e4153497776ee048ed328a100d0`) and phpmailer v7.4.1; `composer audit --no-dev` reported no advisories.
+  This verification was executed by the release maintainers; its receipt is not linked from this record. Guides: [release notes](2.2.0.md), [upgrade](../upgrade/2.2.0.md).
 - **2.1.2**: tag `v2.1.2` (annotated tag object `cd264a9c0d746d1a4c6fc78cbab1ee13d19af3c0`) at
   `9a723f06a8204da79a750228bbc32cc3f66b9468` (tree `beee4d47b9a7865ff419cfa7ae34d5a03da4ffc1`) on the
   `2.x` maintenance branch, published 2026-12-06

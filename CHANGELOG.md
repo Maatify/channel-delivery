@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Development
 
+This ledger records main's release-tooling history. The tooling is identical to the `2.x`
+implementation published in 2.1.2 and 2.2.0, so no change beyond 2.2.0 is pending.
+
 - Separate source qualification from release qualification in
   `tools/check_release_artifact.py` and CI. Every commit is checked against the
   release its README documents and may record changes under Unreleased. A

@@ -29,8 +29,10 @@ with PHPMailer 7.4.1; [v2.1.2](https://github.com/Maatify/channel-delivery/relea
 [upgrade guide](docs/upgrade/2.2.0.md).
 See the tagged README for the historical
 [Publication snapshot at preparation (2026-12-07)](https://github.com/Maatify/channel-delivery/blob/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311/README.md#maatify-channel-delivery).
-**Unreleased on `main` (not in [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)):** only the release-tooling changes listed
-under [Unreleased](CHANGELOG.md#unreleased).
+**`main` and v2.2.0:** this branch carries no source or runtime changes beyond [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0).
+The release-tooling history under [Unreleased](CHANGELOG.md#unreleased) was already backported to `2.x` and
+shipped in [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2); the remaining differences are branch-specific documentation
+and release records.
 Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)). [Security policy](SECURITY.md)
 
 ## Overview
