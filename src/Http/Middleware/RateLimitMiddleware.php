@@ -60,9 +60,10 @@ final class RateLimitMiddleware implements MiddlewareInterface
     ): ResponseInterface {
         // ── Resolve identity ──────────────────────────────────
         $apiKey   = $request->getAttribute(ApiKeyMiddleware::ATTRIBUTE);
+        $remote   = $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown';
         $identity = $apiKey instanceof ApiKeyDTO
             ? 'key:' . $apiKey->id
-            : 'ip:' . ($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown');
+            : 'ip:' . (is_string($remote) ? $remote : 'unknown');
 
         // ── Fixed window ────────────────────────────────────
         $windowStart = (int) floor(time() / $this->windowSeconds) * $this->windowSeconds;

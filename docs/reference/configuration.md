@@ -83,11 +83,12 @@ stable across retries. Keep key material out of source, logs and public examples
 
 | Variable | Behavior |
 | --- | --- |
-| MAIL_HOST / MAIL_PORT / MAIL_USERNAME / MAIL_PASSWORD |Required when constructing real SMTP transport |
+| MAIL_HOST / MAIL_PORT / MAIL_USERNAME / MAIL_PASSWORD |Required when constructing real SMTP transport: an unset key fails with `<NAME> is required.` (`MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` are required the same way). An explicitly empty value is accepted when the configuration is built, but it does not disable SMTP authentication (the transport always enables it) and does not guarantee the relay accepts the connection. |
 | MAIL_FROM_ADDRESS / MAIL_FROM_NAME |Required real transport sender identity |
 | MAIL_ENCRYPTION | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values reject SMTP initialization. |
 | MAIL_TIMEOUT | SMTP connection and stream timeout in seconds. Default 10. Use observed batch times for the lease and heartbeat. |
 | MAIL_DEBUG_LEVEL |SMTP diagnostic level; default0. `MAIL_DEBUG` is not read by the DI definition |
+| MAIL_HOSTNAME | **Unreleased (2.x, not in v2.1.2; v2.1.2 ignores it).** Optional. The name the SMTP client gives itself: the domain of each generated `Message-ID` and the `EHLO`/`HELO` name. Unset or empty keeps PHPMailer's own choice (`SERVER_NAME` or, in the worker, the machine's own name), exactly as before; it is never derived from `MAIL_FROM_ADDRESS`. A value must be a fully qualified domain name of at least two labels, for example `mailer.example.com`; it is stored in lower case, and a Unicode name needs `ext-intl` (otherwise give the ASCII/punycode form). A single label, an IP address, a trailing dot or whitespace rejects SMTP initialization. See [SMTP host identity](#smtp-host-identity). |
 | LOG_PATH |Logger output base path; configure an absolute, writable, nonpublic directory |
 | LOG_RETENTION_DAYS |Read by the logger library's LogCleaner; this service does not schedule that cleanup |
 
@@ -96,6 +97,25 @@ runtime deliberately rather than relying on that unused example name. Set the wo
 directory for CLI/process managers, particularly when paths are relative. Keep SMTP
 and application debug disabled for deployment. Worker errors may include upstream
 exception details in logs; access/redaction/retention are operator responsibilities.
+
+### SMTP host identity
+
+*Unreleased (2.x, not in v2.1.2).* The published v2.1.2 does not read `MAIL_HOSTNAME`; setting it
+there has no effect. It needs a build of the `2.x` branch (email-delivery 1.4.1, PHPMailer 7.4.1) or a later release.
+
+Leaving `MAIL_HOSTNAME` unset is the default and changes nothing. Without it, the
+machine's own name can appear in the `Message-ID` of every message and in `EHLO`.
+Set it to a name you control when that matters. The relay sees a different
+`EHLO`/`HELO` identity once it is set, and may refuse the connection or the message
+because of it. Receivers can also check that name by SPF. This service does not
+publish or evaluate SPF, DKIM or DMARC.
+
+If the SMTP provider also hosts the sender's domain as email, prefer a subdomain you
+control that is not hosted there as email, for example `mailer.example.com` rather
+than `example.com`: some servers refuse a client whose `EHLO` names one of their own
+hosted domains. Send one test message through the real relay before relying on the
+value. Check that it is accepted, and look at the `Message-ID` and `Received`
+headers of the delivered copy.
 
 ## Redis counter and proxy handling
 

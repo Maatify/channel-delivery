@@ -104,14 +104,17 @@ final class AtomicEmailHttpMysqlTest extends AtomicHttpMysqlTestCase
     public function testActualWorkerSendsOneAcceptedJobWithFakeTransportAndLookupObservesSent(): void
     {
         [$app, $container] = $this->application();
-        self::assertSame(202, $this->request($app)->getStatusCode());
-        self::assertSame(202, $this->request($app)->getStatusCode());
+        $first = $this->request($app);
+        $replay = $this->request($app);
+        self::assertSame(202, $first->getStatusCode());
+        self::assertSame(202, $replay->getStatusCode());
         $worker = $container->get(EmailQueueWorker::class);
         self::assertInstanceOf(EmailQueueWorker::class, $worker);
         $worker->processBatch();
-        self::assertSame(1, $this->transport->calls);
+        $sentAfterFirstBatch = $this->transport->calls;
+        self::assertSame(1, $sentAfterFirstBatch);
         $worker->processBatch();
-        self::assertSame(1, $this->transport->calls);
+        self::assertSame($sentAfterFirstBatch, $this->transport->calls, 'The replayed acceptance must not send again.');
         $json = $this->json($this->request($app, 'GET', path: '/api/v2/email/receipt'));
         self::assertIsArray($json['receipt']);
         self::assertSame('sent', $json['receipt']['queue_state']);

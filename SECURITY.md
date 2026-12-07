@@ -24,6 +24,8 @@ The latest published stable releases per supported major line are [v1.1.1](https
 and [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (2.x). v2.1.2
 contains the email-delivery 1.4.0 / PHPMailer 7.4.1 dependency security update; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) and v1.1.1 do
 not. This source targets 2.1.2 and requires PHP 8.4 or later within PHP 8.
+This branch also carries unpublished changes beyond 2.1.2 (see the
+[CHANGELOG](CHANGELOG.md#unreleased) Unreleased section).
 Published artifacts follow their own manifests, including the published 2.0.0
 baseline. See the [2.1.2 upgrade guide](docs/upgrade/2.1.2.md), the
 [2.1.2 release notes](docs/releases/2.1.2.md) and the

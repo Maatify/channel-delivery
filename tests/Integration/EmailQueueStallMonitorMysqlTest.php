@@ -91,6 +91,7 @@ final class EmailQueueStallMonitorMysqlTest extends AtomicHttpMysqlTestCase
         $report = json_decode($output, true, 16, JSON_THROW_ON_ERROR);
         self::assertIsArray($report);
         self::assertSame('ok', $report['status']);
+        self::assertIsArray($report['queue']);
         self::assertSame(3, $report['queue']['due_pending'] ?? null);
 
         [$code, $output] = $this->script(['--max-pending-age=60', '--state-file=' . $failing]);

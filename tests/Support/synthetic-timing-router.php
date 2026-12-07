@@ -14,6 +14,10 @@ if (($_ENV['APP_ENV'] ?? '') !== 'testing' || preg_match('/;dbname=[A-Za-z0-9_]+
     exit;
 }
 $container = require dirname(__DIR__, 2) . '/config/container.php';
+if (!$container instanceof \DI\Container) {
+    http_response_code(503);
+    exit;
+}
 $container->set(LoggerInterface::class, new NullLogger());
 $request = ServerRequestCreatorFactory::create()->createServerRequestFromGlobals();
 if ($request->getUri()->getPath() === '/__fixture/synthetic-delayed') {

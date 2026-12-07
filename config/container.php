@@ -32,18 +32,28 @@ $builder->addDefinitions([
 ]);
 
 // ── Modules ───────────────────────────────────────────────────
+// Each module file returns an array of definitions.
+$module = static function (string $file): array {
+    $definitions = require $file;
+    if (!is_array($definitions)) {
+        throw new UnexpectedValueException(sprintf('%s must return an array of definitions.', basename($file)));
+    }
+
+    return $definitions;
+};
+
 $builder->addDefinitions([
     LoggerInterface::class =>
         fn () => LoggerFactory::create('slim/app'),
 ]);
 
-$builder->addDefinitions(require __DIR__ . '/dependencies/crypto.php');
-$builder->addDefinitions(require __DIR__ . '/dependencies/email_delivery.php');
-$builder->addDefinitions(require __DIR__ . '/dependencies/api_key.php');
-$builder->addDefinitions(require __DIR__ . '/dependencies/redis.php');
+$builder->addDefinitions($module(__DIR__ . '/dependencies/crypto.php'));
+$builder->addDefinitions($module(__DIR__ . '/dependencies/email_delivery.php'));
+$builder->addDefinitions($module(__DIR__ . '/dependencies/api_key.php'));
+$builder->addDefinitions($module(__DIR__ . '/dependencies/redis.php'));
 
 // Future channels:
-// $builder->addDefinitions(require __DIR__ . '/dependencies/telegram_delivery.php');
-// $builder->addDefinitions(require __DIR__ . '/dependencies/sms_delivery.php');
+// $builder->addDefinitions($module(__DIR__ . '/dependencies/telegram_delivery.php'));
+// $builder->addDefinitions($module(__DIR__ . '/dependencies/sms_delivery.php'));
 
 return $builder->build();

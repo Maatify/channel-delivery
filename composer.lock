@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70e7bcfc971da1f0dee3fe133fdab501",
+    "content-hash": "bd920e30e77e0f56eb7b426426bd151c",
     "packages": [
         {
             "name": "fig/http-message-util",
@@ -246,16 +246,16 @@
         },
         {
             "name": "maatify/email-delivery",
-            "version": "v1.4.0",
+            "version": "v1.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Maatify/email-delivery.git",
-                "reference": "72934953316cb64d2494a90a7b7225ad617124ac"
+                "reference": "458e4e3f9d4d7e4153497776ee048ed328a100d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Maatify/email-delivery/zipball/72934953316cb64d2494a90a7b7225ad617124ac",
-                "reference": "72934953316cb64d2494a90a7b7225ad617124ac",
+                "url": "https://api.github.com/repos/Maatify/email-delivery/zipball/458e4e3f9d4d7e4153497776ee048ed328a100d0",
+                "reference": "458e4e3f9d4d7e4153497776ee048ed328a100d0",
                 "shasum": ""
             },
             "require": {
@@ -300,7 +300,7 @@
                 "issues": "https://github.com/Maatify/email-delivery/issues",
                 "source": "https://github.com/Maatify/email-delivery"
             },
-            "time": "2026-12-05T22:33:59+00:00"
+            "time": "2026-12-07T01:53:21+00:00"
         },
         {
             "name": "maatify/psr-logger",
@@ -2755,15 +2755,15 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "1.12.34",
+            "version": "2.3.7",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/4dd89ca7aa30fdc6760be21550d583bcc32e8476",
-                "reference": "4dd89ca7aa30fdc6760be21550d583bcc32e8476",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
+                "reference": "90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.2|^8.0"
+                "php": "^7.4|^8.0"
             },
             "conflict": {
                 "phpstan/phpstan-shim": "*"
@@ -2781,6 +2781,17 @@
             "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ondřej Mirtes"
+                },
+                {
+                    "name": "Markus Staab"
+                },
+                {
+                    "name": "Vincent Langlet"
+                }
             ],
             "description": "PHPStan - PHP Static Analysis Tool",
             "keywords": [
@@ -2804,7 +2815,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-07-28T10:04:39+00:00"
+            "time": "2026-11-19T10:31:11+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maatify\ChannelDelivery\Database;
 
+use Maatify\ChannelDelivery\Config\Environment;
 use PDO;
 use Pdo\Mysql;
 
@@ -53,15 +54,15 @@ final readonly class PdoConnectionFactory
     {
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-            self::text($environment, 'DB_HOST', '127.0.0.1'),
-            self::text($environment, 'DB_PORT', '3306'),
-            self::text($environment, 'DB_DATABASE', 'channel_delivery')
+            Environment::string($environment, 'DB_HOST', '127.0.0.1'),
+            Environment::string($environment, 'DB_PORT', '3306'),
+            Environment::string($environment, 'DB_DATABASE', 'channel_delivery')
         );
 
         return new self(
             $dsn,
-            self::text($environment, 'DB_USERNAME', ''),
-            self::text($environment, 'DB_PASSWORD', ''),
+            Environment::string($environment, 'DB_USERNAME', ''),
+            Environment::string($environment, 'DB_PASSWORD', ''),
             self::waitTimeout($environment['DB_SESSION_WAIT_TIMEOUT'] ?? null),
         );
     }
@@ -92,13 +93,6 @@ final readonly class PdoConnectionFactory
         return sprintf('SET SESSION wait_timeout = %d', $this->waitTimeoutSeconds);
     }
 
-    /** @param array<mixed> $environment */
-    private static function text(array $environment, string $name, string $default): string
-    {
-        $value = $environment[$name] ?? $default;
-
-        return is_scalar($value) ? (string) $value : $default;
-    }
 
     private static function waitTimeout(mixed $configured): int
     {
