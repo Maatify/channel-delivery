@@ -83,7 +83,7 @@ stable across retries. Keep key material out of source, logs and public examples
 
 | Variable | Behavior |
 | --- | --- |
-| MAIL_HOST / MAIL_PORT / MAIL_USERNAME / MAIL_PASSWORD |Required when constructing real SMTP transport |
+| MAIL_HOST / MAIL_PORT / MAIL_USERNAME / MAIL_PASSWORD |Required when constructing real SMTP transport: an unset key fails with `<NAME> is required.` (`MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` are required the same way). An explicitly empty value is accepted when the configuration is built, but it does not disable SMTP authentication (the transport always enables it) and does not guarantee the relay accepts the connection. |
 | MAIL_FROM_ADDRESS / MAIL_FROM_NAME |Required real transport sender identity |
 | MAIL_ENCRYPTION | `tls` for STARTTLS, `ssl` for implicit TLS, or empty/unset for an intentionally unencrypted relay. Other values reject SMTP initialization. |
 | MAIL_TIMEOUT | SMTP connection and stream timeout in seconds. Default 10. Use observed batch times for the lease and heartbeat. |

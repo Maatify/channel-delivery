@@ -88,7 +88,7 @@ final class EmailTransportConfigTest extends TestCase
         self::assertSame(0, $configuration->debugLevel);
     }
 
-    public function testEmptyCredentialsRemainAllowedForAnUnauthenticatedRelay(): void
+    public function testEmptyCredentialsRemainAcceptedByTransportConfiguration(): void
     {
         $_ENV['MAIL_USERNAME'] = '';
         $_ENV['MAIL_PASSWORD'] = '';

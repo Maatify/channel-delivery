@@ -18,9 +18,12 @@ All notable changes to this project will be documented in this file.
 - Missing required SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
   `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`) now fail with
   `<NAME> is required.` when SMTP is resolved, instead of a PHP warning and an
-  empty value. Empty values remain accepted. A deployment that omitted one of
-  these keys entirely (previously accepted with a warning) now stops when SMTP is
-  resolved; set the key, empty if intended.
+  empty value. Explicitly empty values remain accepted, but only when the
+  transport configuration is constructed: they do not switch SMTP authentication
+  off (the email-delivery transport always enables it) and do not guarantee that
+  the relay accepts the connection. A deployment that omitted one of these keys
+  entirely (previously accepted with a warning) now stops when SMTP is resolved;
+  set the key, empty if intended.
 - Adopt `maatify/email-delivery` v1.4.1 (constraint stays `^1.4`; locked at
   `458e4e3f9d4d7e4153497776ee048ed328a100d0`). The `sent` update now clears
   `last_error` to `''`, so a job that failed transiently and then succeeded no
