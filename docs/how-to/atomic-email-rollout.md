@@ -8,7 +8,7 @@ of implementation validation.
 ## Rollout
 
 1. Back up the database; install the committed Composer lock on PHP8.4 or8.5.
-   Verify installed maatify/email-delivery is 1.3.0 (the v2.1.1 lock), 1.4.0 (the v2.1.2 lock), 1.4.1 (the unreleased 2.x source lock; v2.1.1 contains neither) or a separately reviewed
+   Verify installed maatify/email-delivery is 1.3.0 (the v2.1.1 lock), 1.4.0 (the v2.1.2 lock), 1.4.1 (the v2.2.0 lock; v2.1.1 contains neither) or a separately reviewed
    compatible release; SQL comes from that installed version.
 2. Existing installations keep service migrations001–003. Fresh installations
    apply them first in numeric order. Then apply, in this order:

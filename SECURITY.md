@@ -17,17 +17,19 @@ publication. See the
 [published release](https://github.com/Maatify/channel-delivery/releases/tag/v2.0.0)
 and [release history](https://github.com/Maatify/channel-delivery/releases).
 The immutable 2.0.0 artifact retains its dated preparation snapshot. On this
-maintenance branch, this file is a snapshot of the support policy after publication
-of 2.1.2 (2026-12-06); the live policy is the one on the `main` branch.
+maintenance branch, this file is a snapshot of the support policy at preparation
+of 2.2.0 (2026-12-07); the live policy is the one on the `main` branch.
 
-The latest published stable releases per supported major line are [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) (1.x)
+At that date, the latest published stable releases per supported major line were [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1) (1.x)
 and [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (2.x). v2.1.2
 contains the email-delivery 1.4.0 / PHPMailer 7.4.1 dependency security update; [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) and v1.1.1 do
-not. This source targets 2.1.2 and requires PHP 8.4 or later within PHP 8.
-This branch also carries unpublished changes beyond 2.1.2 (see the
-[CHANGELOG](CHANGELOG.md#unreleased) Unreleased section).
+not. This source targets 2.2.0 and requires PHP 8.4 or later within PHP 8. 2.2.0 adds
+the optional `MAIL_HOSTNAME` setting and requires the SMTP settings to be defined; it keeps the
+email-delivery 1.4 / PHPMailer 7.4.1 security baseline of v2.1.2 (see the
+[2.2.0 upgrade guide](docs/upgrade/2.2.0.md)).
 Published artifacts follow their own manifests, including the published 2.0.0
-baseline. See the [2.1.2 upgrade guide](docs/upgrade/2.1.2.md), the
+baseline. See the [2.2.0 release notes](docs/releases/2.2.0.md), the
+[2.1.2 upgrade guide](docs/upgrade/2.1.2.md), the
 [2.1.2 release notes](docs/releases/2.1.2.md) and the
 [2.0.0 upgrade notes](docs/upgrade/2.0.0.md).
 
