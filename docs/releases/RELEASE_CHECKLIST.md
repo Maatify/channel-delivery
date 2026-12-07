@@ -118,6 +118,20 @@ Normal contributor verification needs the full source clone, not the deployment 
 
 Historical record; do not re-qualify these versions on another commit.
 
+- **2.2.0**: tag `v2.2.0` (annotated tag object `31aa324dfd22c876e2a1b5d88dc97672e5b6a578`) at
+  `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311` (tree `2adff5a4bc005dac240263a61f0bed6ceea35b75`) on the
+  `2.x` maintenance branch, published 2026-12-07
+  ([Release](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)). Optional `MAIL_HOSTNAME`,
+  required SMTP settings, email-delivery 1.4.1 (locked at `458e4e3f9d4d7e4153497776ee048ed328a100d0`) and
+  PHPStan 2 for development; schema, migrations, HTTP contracts, PHP requirement and PHPMailer 7.4.1
+  unchanged. Qualification
+  [run 47756594635](https://github.com/Maatify/channel-delivery/actions/runs/47756594635) and tag
+  [run 47757120253](https://github.com/Maatify/channel-delivery/actions/runs/47757120253): each 6/6 in
+  release mode, 108 files, 27 negative controls, archive SHA-256
+  `83bab316944668da0c4ba59ac214d1431a105e83fae537984776db8d682e695a`. Packagist v2.2.0 dist and source
+  reference `23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311`; the dist (108 files) is byte-identical to the tag
+  archive and passes the checker, and a clean `create-project` of 2.2.0 resolves email-delivery 1.4.1 and
+  PHPMailer 7.4.1 with a clean audit. Guides: [release notes](2.2.0.md), [upgrade](../upgrade/2.2.0.md).
 - **2.1.2**: tag `v2.1.2` (annotated tag object `cd264a9c0d746d1a4c6fc78cbab1ee13d19af3c0`) at
   `9a723f06a8204da79a750228bbc32cc3f66b9468` (tree `beee4d47b9a7865ff419cfa7ae34d5a03da4ffc1`) on the
   `2.x` maintenance branch, published 2026-12-06

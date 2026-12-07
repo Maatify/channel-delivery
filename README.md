@@ -22,20 +22,22 @@ Standalone asynchronous email delivery service with encrypted queues, atomic acc
 
 **Artifact target: `2.2.0`** — project release identity; HTTP API versioning is separate.
 
-**As of preparation (2026-12-07), the latest published stable is [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)**
-(published on 2026-12-06 on [Packagist](https://packagist.org/packages/maatify/channel-delivery);
-it installs email-delivery 1.4.0 with PHPMailer 7.4.1).
+**Latest published stable: [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)**, published on
+2026-12-07 and available on [Packagist](https://packagist.org/packages/maatify/channel-delivery).
+It installs email-delivery 1.4.1 with PHPMailer 7.4.1.
 
-**Publication snapshot at preparation (2026-12-07):** `2.2.0` is unpublished.
-The published baseline is [2.1.2](docs/releases/2.1.2.md). See the
-[2.2.0 release guide](docs/releases/2.2.0.md) and [upgrade guide](docs/upgrade/2.2.0.md).
-The 2.2.0 candidate adds the optional `MAIL_HOSTNAME` setting, requires the SMTP settings to be defined
-and locks email-delivery 1.4.1 (see the [CHANGELOG](CHANGELOG.md#220)); [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) does not read
-`MAIL_HOSTNAME`. This statement describes the state at preparation; the release page and
-[Packagist](https://packagist.org/packages/maatify/channel-delivery) show what is published now. See the tagged
-v2.1.2 README for its historical
+**Publication snapshot at preparation (2026-12-07):** `2.2.0` was unpublished when this
+artifact was prepared; see the tagged v2.2.0 README for its
+[publication snapshot at preparation (2026-12-07)](https://github.com/Maatify/channel-delivery/blob/23b9b6b0e05873672e70f2cf0bc7a4dfd3b3c311/README.md#maatify-channel-delivery).
+
+**Publication record (2026-12-07, after publication):** `2.2.0` is published as
+[v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0). It follows [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) ([release notes](docs/releases/2.1.2.md)); the
+2.2.0 [release guide](docs/releases/2.2.0.md) and [upgrade guide](docs/upgrade/2.2.0.md) ship in
+the tag. v2.2.0 adds the optional `MAIL_HOSTNAME` setting, requires the SMTP settings to be defined and locks
+email-delivery 1.4.1 (see the [CHANGELOG](CHANGELOG.md#220---2026-12-07)); [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) does not read
+`MAIL_HOSTNAME`. See the tagged v2.1.2 README for its historical
 [publication snapshot at preparation (2026-12-06)](https://github.com/Maatify/channel-delivery/blob/9a723f06a8204da79a750228bbc32cc3f66b9468/README.md#maatify-channel-delivery).
-Security support covers both 1.x (latest at preparation: [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest at preparation: [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2)). [Security policy](SECURITY.md)
+Security support covers both 1.x (latest [v1.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v1.1.1)) and 2.x (latest [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0)). [Security policy](SECURITY.md)
 
 ## Overview
 
@@ -56,7 +58,7 @@ Additional channels such as **SMS, Telegram, and Push notifications** are planne
 
 Atomic keyed acceptance and receipt lookup are available through the additive
 [v2 HTTP API](docs/api/email-atomic.md). [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) uses email-delivery 1.3.0;
-[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0 and 2.2.0 uses 1.4.1, with the same HTTP contract.
+[v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) uses 1.4.0 and [v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) uses 1.4.1, with the same HTTP contract.
 Follow the [schema/binding rollout](docs/how-to/atomic-email-rollout.md) before enabling v2.
 v1 keeps its existing behavior.
 
@@ -182,20 +184,18 @@ See [v2 examples](examples/README.md) for same-key recovery and no-send usage.
 ## Installation
 
 A generic `composer create-project maatify/channel-delivery` follows the Stable channel
-on [Packagist](https://packagist.org/packages/maatify/channel-delivery). This source targets 2.2.0;
-once `v2.2.0` is published, pin it exactly:
+on [Packagist](https://packagist.org/packages/maatify/channel-delivery). To pin the latest
+published 2.x release, v2.2.0:
 
 ```bash
 composer create-project --prefer-dist --no-dev maatify/channel-delivery channel-delivery 2.2.0
 cd channel-delivery
 ```
 
-2.2.0 locks email-delivery 1.4.1 with PHPMailer 7.4.1. If 2.2.0 is not yet available, the
-previous release, [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) (email-delivery 1.4.0, PHPMailer 7.4.1),
-installs with `composer create-project ... 2.1.2`; it does not read `MAIL_HOSTNAME`. The earlier
-[v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) installs email-delivery 1.3.0 with
-PHPMailer 6.x and does not contain the security update; select it only deliberately with
-`composer create-project ... 2.1.1`.
+[v2.2.0](https://github.com/Maatify/channel-delivery/releases/tag/v2.2.0) installs email-delivery 1.4.1 with PHPMailer 7.4.1. The earlier [v2.1.2](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.2) installs
+email-delivery 1.4.0 with PHPMailer 7.4.1 and does not read `MAIL_HOSTNAME`; select it only deliberately
+with `composer create-project ... 2.1.2`. [v2.1.1](https://github.com/Maatify/channel-delivery/releases/tag/v2.1.1) installs email-delivery 1.3.0 with
+PHPMailer 6.x and does not contain the security update.
 
 For source review or contribution, use a reviewed checkout:
 
